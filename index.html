@@ -150,11 +150,17 @@
   #idxMtf table{width:100%} #idxMtf td,#idxMtf th{padding:.3em .7em;font-size:1em} #idxMtf th{font-size:.85em}
   #idxMtf .rz{position:absolute;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;touch-action:none;pointer-events:auto;background:linear-gradient(135deg,transparent 55%,var(--acc) 55%);opacity:.8}
   #idxMtf .sb{display:inline-block;width:3.6em;height:.5em;border-radius:.25em;background:var(--line2);vertical-align:middle;margin-right:.4em;overflow:hidden} #idxMtf .sb i{display:block;height:100%;border-radius:.25em}
+  .cothd{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:12px;color:var(--dim);padding:6px 0 8px;border-bottom:1px solid var(--line2)} .cothd b{color:var(--txt)}
+  .cotwrap{overflow-x:auto} .cott{width:100%;border-collapse:collapse;font-size:12px} .cott th{color:var(--dim);font-weight:600;text-align:left;padding:6px 6px;border-bottom:1px solid var(--line2);font-size:11px}
+  .cott td{padding:7px 6px;border-bottom:1px solid var(--line2);white-space:nowrap;font-family:ui-monospace,Menlo,monospace} .cott td:first-child{font-family:inherit} .cott tr[data-c]{cursor:pointer} .cott tr.sel td{background:rgba(79,179,255,.08)}
+  .cott .star{color:#e6c800;cursor:pointer;padding:0 2px} .cbar{display:inline-block;width:40px;height:6px;border-radius:3px;background:var(--line2);margin-right:5px;vertical-align:middle;overflow:hidden} .cbar i{display:block;height:100%}
+  .cotg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px} .cotg div{background:var(--inbg);border:1px solid var(--line2);border-radius:8px;padding:8px} .cotg span{display:block;font-size:11px;color:var(--dim)} .cotg b{display:block;font:700 15px ui-monospace,Menlo,monospace;margin:2px 0} .cotg small{color:var(--dim);font-size:10.5px}
+  @media (max-width:600px){ .cott th:nth-child(3),.cott td:nth-child(3){display:none} .cott td{font-size:11px;padding:6px 4px} }
   #indMenu label.pi{display:flex;align-items:center;gap:8px} #indMenu label.pi small{color:var(--dim);font-size:10.5px;margin-left:2px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #indMenu label.pi a{color:var(--acc);text-decoration:none;padding:0 4px} #indMenu .beta{font-size:9.5px;border:1px solid var(--line2);border-radius:5px;padding:0 4px;color:var(--dim)}
   .ixr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px;border-bottom:1px solid var(--line2);font-size:13px}
   .ixr input[type=color]{width:44px;height:28px;padding:0 2px;border:1px solid var(--line2);border-radius:6px;background:var(--inbg);cursor:pointer}
-  .ixr select,.ixr input[type=number],.ixr input[type=text]{background:var(--inbg);color:var(--txt);border:1px solid var(--line2);border-radius:8px;padding:5px 8px;font:inherit;width:120px}
+  .ixr select,.ixr input[type=number],.ixr input[type=text],.ixr input[type=password]{background:var(--inbg);color:var(--txt);border:1px solid var(--line2);border-radius:8px;padding:5px 8px;font:inherit;width:120px}
   input.sw{appearance:none;-webkit-appearance:none;width:40px;height:22px;border-radius:11px;background:var(--line2);position:relative;cursor:pointer;flex:none;transition:.15s}
   input.sw::after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s} input.sw:checked{background:var(--acc)} input.sw:checked::after{left:21px}
   .hg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px} .hg.two{grid-template-columns:repeat(2,1fr)}
@@ -241,6 +247,10 @@
   <div id="status"><div id="dot"></div><span id="stxt">idle</span><span id="lat"></span></div>
 </div>
 
+<div id="cotModal" class="modal"><div class="mbox" style="width:min(640px,96vw)">
+  <div class="mhd" style="align-items:center"><b style="flex:1;font-size:16px;padding-left:4px">📊 COT · Institutional positioning</b><button id="cotX">✕</button></div>
+  <div id="cotBody" style="padding:6px 14px 16px;overflow:auto"></div>
+</div></div>
 <div id="proModal" class="modal"><div class="mbox" style="width:min(440px,96vw)">
   <div class="mhd" style="align-items:center"><b id="proT" style="flex:1;font-size:16px;padding-left:4px"></b><button id="proX">✕</button></div>
   <div id="proBody" style="padding:4px 14px 16px;overflow:auto"></div>
@@ -311,6 +321,7 @@
   <label class="pi"><input type="checkbox" data-k="idx"> <b>Idanelfx</b><small>structure · order blocks · FVG · Dbot · sessions · news</small><a href="#" id="idxOpen">⚙</a></label>
   <label><input type="checkbox" data-k="news"> 📅 News countdown (CPI · NFP · all market news)</label>
   <label><input type="checkbox" data-k="mtfb"> 🧭 Trend board (15m · 1H · 4H · 1D)</label>
+  <label class="pi" id="cotOpen" style="cursor:pointer"><span style="width:16px;text-align:center">📊</span> COT positioning<small>weekly · how the big funds are positioned</small><a href="#">›</a></label>
   <div class="t" style="margin-top:6px">Chart</div>
   <label class="pi"><input type="checkbox" data-k="sbrk"> Session breaks<small>vertical lines at each new day / week / session</small><a href="#" data-pro="sbrk">⚙</a></label>
   <label><input type="checkbox" id="showDtb" checked> Drawing toolbar</label>
@@ -2511,6 +2522,134 @@ function drawPanes(PW){
   });
 }
 
+// ═════════════ COT — weekly institutional positioning (CFTC Commitments of Traders, Legacy futures-only report) ═════════════
+// Data: publicreporting.cftc.gov (free, official). Positions are as of Tuesday; the CFTC publishes them on Friday 3:30 pm New York time.
+const COT_MKTS = [
+  ['088691', 'Gold', 'XAU', /XAU|GOLD/], ['084691', 'Silver', 'XAG', /XAG|SILVER/], ['098662', 'US Dollar Index', 'DXY', /DXY/],
+  ['099741', 'Euro', 'EUR', /EUR/], ['096742', 'British Pound', 'GBP', /GBP/], ['097741', 'Japanese Yen', 'JPY', /JPY/],
+  ['232741', 'Australian Dollar', 'AUD', /AUD/], ['090741', 'Canadian Dollar', 'CAD', /CAD/], ['092741', 'Swiss Franc', 'CHF', /CHF/],
+  ['112741', 'NZ Dollar', 'NZD', /NZD/], ['133741', 'Bitcoin (CME)', 'BTC', /BTC/], ['146021', 'Ether (CME)', 'ETH', /ETH/],
+  ['067651', 'Crude Oil WTI', 'OIL', /WTI|OIL|USOIL/], ['13874A', 'S&P 500 E-mini', 'SPX', /SPX|US500|ES/], ['209742', 'Nasdaq 100 E-mini', 'NDX', /NDX|NAS|US100/]];
+const COT_DEF = {watch:['088691', '099741', '096742', '097741', '133741'], alNew:true, alExt:true, alFlip:true, alBig:true, bigPct:3, extHi:90, extLo:10, tg:true, tgToken:'', tgChat:'', lastSeen:''};
+let CC = {...COT_DEF}; try{ Object.assign(CC, JSON.parse(localStorage.getItem('cotCfg') || '{}')); }catch(e){}
+const saveCC = () => { try{ localStorage.setItem('cotCfg', JSON.stringify(CC)); }catch(e){} };
+const COT = {rows:{}, at:0, err:null, busy:false, sel:'088691'};
+const pick = (r, re) => { for (const k in r) if (re.test(k)) return +r[k] || 0; return 0; };   // field names differ slightly between CFTC files
+async function cotFetch(force){
+  if (COT.busy || (!force && Date.now() - COT.at < 3*3600000)) return; COT.busy = true; COT.err = null; renderCot();
+  const since = new Date(Date.now() - 3.2*365*86400000).toISOString().slice(0, 10);
+  const q = `https://publicreporting.cftc.gov/resource/6dca-aqww.json?$where=${encodeURIComponent(`cftc_contract_market_code in(${COT_MKTS.map(m => `'${m[0]}'`).join(',')}) AND report_date_as_yyyy_mm_dd >= '${since}'`)}&$order=report_date_as_yyyy_mm_dd%20DESC&$limit=5000`;
+  try{
+    let r = await fetch(q).catch(() => null);
+    if ((!r || !r.ok) && dukaRelay()) r = await fetch(`${dukaRelay()}/?u=${encodeURIComponent(q)}`).catch(() => null);
+    if (!r || !r.ok) throw new Error(r ? (r.status === 403 ? 'old relay' : 'error ' + r.status) : 'offline');
+    const j = await r.json(), by = {};
+    for (const x of j){ const code = x.cftc_contract_market_code, d = (x.report_date_as_yyyy_mm_dd || '').slice(0, 10); if (!code || !d) continue;
+      const sL = pick(x, /^noncomm_positions_long_all/), sS = pick(x, /^noncomm_positions_short_all/), cL = pick(x, /^comm_positions_long_all/), cS = pick(x, /^comm_positions_short_all/);
+      const nL = pick(x, /^nonrept_positions_long_all/), nS = pick(x, /^nonrept_positions_short_all/), oi = pick(x, /^open_interest_all/);
+      (by[code] = by[code] || []).push({d, sL, sS, cL, cS, nL, nS, oi, spec:sL - sS, comm:cL - cS, small:nL - nS}); }
+    for (const code in by){ const L = by[code].sort((a, b) => a.d < b.d ? -1 : 1), nets = L.map(w => w.spec), lo = Math.min(...nets), hi = Math.max(...nets);
+      L.forEach((w, i) => { w.idx = hi > lo ? Math.round(100*(w.spec - lo)/(hi - lo)) : 50; w.chg = i ? w.spec - L[i - 1].spec : 0; w.chgPct = w.oi ? 100*w.chg/w.oi : 0; w.pctLong = w.sL + w.sS ? Math.round(100*w.sL/(w.sL + w.sS)) : 50; }); }
+    COT.rows = by; COT.at = Date.now(); cotAlerts();
+  }catch(e){ COT.err = e.message === 'old relay' ? 'Update your relay to worker.js v3.2 (or check your connection)' : 'CFTC data unreachable — ' + e.message; COT.at = Date.now() - 2.5*3600000; }
+  finally{ COT.busy = false; renderCot(); renderCotMini(); }
+}
+const cotLast = code => { const L = COT.rows[code]; return L && L.length ? L[L.length - 1] : null; };
+const cotPrev = code => { const L = COT.rows[code]; return L && L.length > 1 ? L[L.length - 2] : null; };
+function cotSignal(w, p){
+  if (!w) return ['—', 'var(--dim)'];
+  if (p && Math.sign(w.spec) !== Math.sign(p.spec) && p.spec) return [w.spec > 0 ? 'FLIP → net LONG' : 'FLIP → net SHORT', w.spec > 0 ? '#22c55e' : '#ff5c6c'];
+  if (w.idx >= CC.extHi) return ['Extreme long (crowded)', '#ff9800'];
+  if (w.idx <= CC.extLo) return ['Extreme short (crowded)', '#ff9800'];
+  return [w.spec > 0 ? (w.chg >= 0 ? 'Bullish · adding' : 'Bullish · trimming') : (w.chg <= 0 ? 'Bearish · adding' : 'Bearish · trimming'), w.spec > 0 ? '#22c55e' : '#ff5c6c'];
+}
+const fmtC = v => (v > 0 ? '+' : '') + Math.round(v).toLocaleString();
+// next release: Friday 15:30 New York
+function cotNextRelease(){ const now = Date.now(); for (let d = 0; d < 8; d++){ const g = new Date(now + d*86400000); if (g.getUTCDay() !== 5) continue;
+  const t = (u => u - tzOff(u, 'America/New_York'))(Date.UTC(g.getUTCFullYear(), g.getUTCMonth(), g.getUTCDate(), 15, 30)); if (t > now - 60000) return t; } return now + 7*86400000; }
+// alerts: phone notification + sound (fire) and Telegram
+async function tgSend(text, token = CC.tgToken, chat = CC.tgChat){
+  if (!token || !chat) return false; const u = `https://api.telegram.org/bot${token}/sendMessage?chat_id=${encodeURIComponent(chat)}&parse_mode=HTML&disable_web_page_preview=1&text=${encodeURIComponent(text)}`;
+  let r = await fetch(u).catch(() => null); if ((!r || !r.ok) && dukaRelay()) r = await fetch(`${dukaRelay()}/?u=${encodeURIComponent(u)}`).catch(() => null);
+  return !!(r && r.ok);
+}
+function cotAlerts(){
+  const any = Object.values(COT.rows)[0]; if (!any) return; const latest = Object.values(COT.rows).map(L => L[L.length - 1].d).sort().pop();
+  if (!CC.lastSeen){ CC.lastSeen = latest; saveCC(); return; }   // first load: no pop-ups for old news
+  if (latest <= CC.lastSeen) return; CC.lastSeen = latest; saveCC();
+  const lines = [];
+  for (const code of CC.watch){ const w = cotLast(code), p = cotPrev(code), m = COT_MKTS.find(x => x[0] === code); if (!w || !m) continue;
+    const flip = p && p.spec && Math.sign(w.spec) !== Math.sign(p.spec), ext = w.idx >= CC.extHi || w.idx <= CC.extLo, big = Math.abs(w.chgPct) >= CC.bigPct;
+    if ((CC.alFlip && flip) || (CC.alExt && ext) || (CC.alBig && big) || CC.alNew) lines.push(`${m[1]}: specs ${fmtC(w.spec)} (${fmtC(w.chg)}) · index ${w.idx}${flip ? ' · FLIP' : ''}${ext ? ' · EXTREME' : ''}${big ? ' · BIG MOVE' : ''}`); }
+  if (!lines.length) return;
+  fire('COT report ' + latest, lines.slice(0, 3).join(' | '));
+  if (CC.tg) tgSend(`<b>📊 COT report (positions on ${latest})</b>\n` + lines.join('\n'));
+}
+setInterval(() => { if (Date.now() - COT.at > 3*3600000 || (new Date().getUTCDay() === 5 && Date.now() - COT.at > 1800000)) cotFetch(); }, 600000);
+setTimeout(() => cotFetch(), 8000);
+// mini line for the current symbol under the trend board
+function renderCotMini(){ const el = $('cotMini'); if (!el) return; const m = COT_MKTS.find(x => x[3].test((S.sym || '').toUpperCase())), w = m && cotLast(m[0]);
+  if (!m || !w || !ON.mtfb){ el.style.display = 'none'; return; } const [sg, sc] = cotSignal(w, cotPrev(m[0]));
+  el.style.display = ''; el.innerHTML = `<td colspan="4" style="color:var(--dim)">COT ${m[2]}: <b style="color:${sc}">${sg}</b> · index ${w.idx} · ${w.pctLong}% long</td>`; }
+function cotSpark(code){
+  const L = COT.rows[code]; if (!L || L.length < 3) return '';
+  const W = 560, H = 150, all = L.flatMap(w => [w.spec, w.comm]), lo = Math.min(...all), hi = Math.max(...all), X = i => 6 + i*(W - 12)/(L.length - 1), Y = v => 8 + (hi - v)*(H - 16)/((hi - lo) || 1);
+  const path = k => L.map((w, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(w[k]).toFixed(1)}`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;background:var(--inbg);border-radius:8px;margin-top:8px">
+    <line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="#787b86" stroke-dasharray="3 3"/>
+    <path d="${path('comm')}" fill="none" stroke="#ff5c6c" stroke-width="1.6"/><path d="${path('spec')}" fill="none" stroke="#22c55e" stroke-width="2"/>
+    <text x="8" y="${H - 6}" fill="#9598a1" font-size="11">${L[0].d}</text><text x="${W - 8}" y="${H - 6}" fill="#9598a1" font-size="11" text-anchor="end">${L[L.length - 1].d}</text></svg>
+    <div style="font-size:11px;color:var(--dim);margin-top:4px"><span style="color:#22c55e">━ Large speculators (funds)</span> &nbsp; <span style="color:#ff5c6c">━ Commercials (hedgers)</span> · net contracts, last 3 years</div>`;
+}
+function renderCot(){
+  if (!$('cotModal').classList.contains('open')) return;
+  const rel = cotNextRelease(), latest = Object.values(COT.rows).map(L => L[L.length - 1].d).sort().pop();
+  let h = `<div class="cothd"><div>Positions as of <b>${latest || '…'}</b> (Tuesday)</div><div>Next report: <b>${new Date(rel).toLocaleString([], {weekday:'short', hour:'2-digit', minute:'2-digit'})}</b> · ${fmtLeft(rel - Date.now())}</div></div>`;
+  if (COT.err) h += `<p style="color:#ff9800;font-size:12px">${COT.err}</p>`;
+  if (COT.busy && !latest) h += `<p style="color:var(--dim)">Loading CFTC data…</p>`;
+  h += `<div class="cotwrap"><table class="cott"><tr><th>Market</th><th>Funds net</th><th>Week Δ</th><th>Index</th><th>Signal</th></tr>`;
+  const order = [...CC.watch, ...COT_MKTS.map(m => m[0]).filter(c => !CC.watch.includes(c))];
+  for (const code of order){ const m = COT_MKTS.find(x => x[0] === code), w = cotLast(code), p = cotPrev(code); if (!m) continue; const [sg, sc] = cotSignal(w, p);
+    h += `<tr data-c="${code}" class="${COT.sel === code ? 'sel' : ''}"><td><span class="star" data-w="${code}">${CC.watch.includes(code) ? '★' : '☆'}</span> ${m[1]}</td>
+      <td style="color:${w ? (w.spec > 0 ? '#22c55e' : '#ff5c6c') : 'var(--dim)'}">${w ? fmtC(w.spec) : '—'}</td><td style="color:${w ? (w.chg >= 0 ? '#22c55e' : '#ff5c6c') : ''}">${w ? fmtC(w.chg) : ''}</td>
+      <td><span class="cbar"><i style="width:${w ? w.idx : 0}%;background:${w ? (w.idx >= CC.extHi || w.idx <= CC.extLo ? '#ff9800' : '#4fb3ff') : ''}"></i></span>${w ? w.idx : ''}</td><td style="color:${sc}">${sg}</td></tr>`; }
+  h += `</table></div>`;
+  const s = cotLast(COT.sel), sm = COT_MKTS.find(x => x[0] === COT.sel);
+  if (s && sm) h += `<div class="hsec" style="margin:14px 0 4px">${sm[1].toUpperCase()} · WEEK OF ${s.d}</div>
+    <div class="cotg"><div><span>Large speculators</span><b style="color:${s.spec > 0 ? '#22c55e' : '#ff5c6c'}">${fmtC(s.spec)}</b><small>${s.pctLong}% long · ${fmtC(s.chg)} this week</small></div>
+    <div><span>Commercials</span><b style="color:${s.comm > 0 ? '#22c55e' : '#ff5c6c'}">${fmtC(s.comm)}</b><small>hedgers, usually the other side</small></div>
+    <div><span>Small traders</span><b style="color:${s.small > 0 ? '#22c55e' : '#ff5c6c'}">${fmtC(s.small)}</b><small>retail</small></div>
+    <div><span>Open interest</span><b>${Math.round(s.oi).toLocaleString()}</b><small>COT index ${s.idx}/100 (3-year range)</small></div></div>${cotSpark(COT.sel)}`;
+  h += `<details style="margin-top:12px"><summary style="cursor:pointer;color:var(--acc)">How to read this</summary><p style="font-size:12px;color:var(--dim);line-height:1.55">
+    <b>Funds net</b> = large speculators' longs minus shorts (contracts). <b>Index</b> = where that number sits in its 3-year range: near 100 = funds as long as they've been in 3 years, near 0 = as short.
+    Extremes mean the trade is crowded — moves can reverse when everyone is already in. A <b>flip</b> is when funds switch from net short to net long or back.
+    COT is a <b>weekly bias</b>, not an entry signal: use it with your structure and order flow, never alone. Data is 3 days old when it comes out.</p></details>
+    <div class="hsec" style="margin:16px 0 6px">ALERTS (★ markets)</div>
+    <label class="ixr"><span>New report every Friday</span><input type="checkbox" class="sw" data-cc="alNew"${CC.alNew ? ' checked' : ''}></label>
+    <label class="ixr"><span>Funds flip long ↔ short</span><input type="checkbox" class="sw" data-cc="alFlip"${CC.alFlip ? ' checked' : ''}></label>
+    <label class="ixr"><span>Extreme (index ≥ ${CC.extHi} or ≤ ${CC.extLo})</span><input type="checkbox" class="sw" data-cc="alExt"${CC.alExt ? ' checked' : ''}></label>
+    <label class="ixr"><span>Big weekly change (≥ % of open interest)</span><input type="number" data-cc="bigPct" min="1" max="20" step="0.5" value="${CC.bigPct}"></label>
+    <label class="ixr"><span>Send to Telegram too</span><input type="checkbox" class="sw" data-cc="tg"${CC.tg ? ' checked' : ''}></label>
+    <label class="ixr"><span>Telegram bot token</span><input type="password" data-cc="tgToken" placeholder="from @BotFather" value="${CC.tgToken}" autocomplete="off"></label>
+    <label class="ixr"><span>Telegram chat ID</span><input type="text" data-cc="tgChat" placeholder="e.g. 123456789" value="${CC.tgChat}"></label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="mbtn" id="tgTest">Send test to Telegram</button><button class="mbtn" id="cotRefresh">↻ Refresh data</button><button class="mbtn" id="cotNotif">Allow phone notifications</button></div>
+    <p style="font-size:11px;color:var(--dim);line-height:1.5;margin-top:8px">Telegram setup: open @BotFather → /newbot → copy the token here. Then message your new bot once and open @userinfobot to get your chat ID. The token stays on this device only.
+    These alerts work while the site is open; to get the Friday COT message even when it's closed, set up the relay alert (see the note that came with worker.js).</p>
+    <p style="font-size:10.5px;color:var(--dim)">Source: CFTC Commitments of Traders, Legacy futures-only report (publicreporting.cftc.gov).</p>`;
+  $('cotBody').innerHTML = h;
+  $('cotBody').querySelectorAll('tr[data-c]').forEach(tr => tr.onclick = e => { const st = e.target.closest('[data-w]');
+    if (st){ const c = st.dataset.w; CC.watch = CC.watch.includes(c) ? CC.watch.filter(x => x !== c) : [...CC.watch, c]; saveCC(); }
+    else COT.sel = tr.dataset.c; renderCot(); });
+  $('cotBody').querySelectorAll('[data-cc]').forEach(el => el.onchange = () => { const k = el.dataset.cc; CC[k] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? (parseFloat(el.value) || COT_DEF[k]) : el.value.trim(); saveCC(); if (el.type !== 'text' && el.type !== 'password') renderCot(); });
+  $('tgTest').onclick = async () => { const ok = await tgSend('✅ Footprint chart: Telegram alerts are working.'); toast(ok ? 'Sent — check Telegram' : 'Could not send — check the token and chat ID (and message your bot once first)'); };
+  $('cotRefresh').onclick = () => cotFetch(true);
+  $('cotNotif').onclick = () => { try{ Notification.requestPermission().then(p => toast(p === 'granted' ? 'Phone notifications on' : 'Notifications blocked in your browser settings')); }catch(e){ toast('This browser has no notifications'); } };
+}
+function openCot(){ $('cotModal').classList.add('open'); renderCot(); cotFetch(); }
+
+$('cotX').onclick = () => $('cotModal').classList.remove('open');
+$('cotModal').addEventListener('click', e => { if (e.target.id === 'cotModal') $('cotModal').classList.remove('open'); });
+$('cotOpen').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); document.querySelectorAll('.menu.open').forEach(m => m.classList.remove('open')); openCot(); });
 // ═════════════ PRO indicator settings (indtrade names) ═════════════
 const PC_DEF = {umbStart:.015, umbStep:.015, umbMax:.12, umbFill:true, umbSig:true, umbUp:'#1fd38a', umbDn:'#ff4d5e',
   luxLen:55, luxW:2.2, luxPane:true, luxSig:true, luxUp:'#1fd38a', luxDn:'#ff4d5e',
@@ -2985,9 +3124,10 @@ function renderIdxTable(){ const el = $('idxMtf'); if (!el) return; if (!ON.mtfb
   const k = rows.filter(m => m.t != null), b = k.filter(m => m.t === 1).length, s = k.filter(m => m.t === -1).length, avg = k.filter(m => m.adx != null);
   const aAvg = avg.length ? avg.reduce((x, m) => x + m.adx, 0)/avg.length : null, bias = b > s ? 'BULLISH' : s > b ? 'BEARISH' : 'MIXED', bc = b > s ? up : s > b ? dn : '#e6c800';
   const agree = k.length ? Math.round(100*Math.max(b, s)/k.length) : 0;
-  $('idxMtfS').textContent = rows.some(m => m.real) ? 'live' : RP.on ? 'replay' : 'chart';
+  $('idxMtfS').textContent = rows.some(m => m.real) ? 'live' : RP.on ? 'replay' : 'chart'; setTimeout(renderCotMini, 0);
   $('idxMtfB').innerHTML = `<table><tr><th>TF</th><th>TREND</th><th>STRENGTH</th><th>RSI</th></tr>${rows.map(row).join('')}
     <tr><td style="color:var(--dim)">Bias</td><td style="color:${bc};font-weight:700">${bias}</td><td colspan="2" style="color:var(--dim)">${k.length ? `${Math.max(b, s)}/${k.length} agree (${agree}%)` : ''}${aAvg != null ? ` · ${strengthTxt(aAvg).toLowerCase()}` : ''}</td></tr>
+    <tr id="cotMini" style="display:none"></tr>
     <tr><td colspan="4" style="color:var(--dim)">Detected Pattern: <span style="color:${IDX.pattern ? (IDX.pattern[0] === 'A' ? up : dn) : 'var(--txt)'}">${IDX.pattern || 'None'}</span></td></tr></table>`; }
 // drag the header to move, drag the corner to resize (works with finger or mouse; position + size are remembered). Double-tap the header to reset.
 function makeBoard(el, H, Z, key, name, onSize){ let st = null;
@@ -3636,7 +3776,7 @@ function hubHome(){
   $('hubBody').innerHTML = `<div class="hg">${hubTile('layouts', '▭', 'Layout setup')}${hubTile('manage', '🗂', 'Manage ' + (curLayout ? curLayout.replace(/</g, '') : 'Unnamed'))}${hubTile('settings', '⚙', 'Chart settings')}
     ${hubTile('new', '＋', 'New')}${hubTile('save', '☁', 'Save' + (curLayout ? '' : ' as…'))}${hubTile('open', '📂', 'Open')}</div>
     <div class="hsec">TOOLS</div>
-    <div class="hg two">${hubTile('ind', '📊', 'Indicators')}${hubTile('compare', '⊕', 'Compare' + (cmp.on ? ' · ' + cmp.sym : ''))}${hubTile('alerts', '⏰', 'Alerts')}${hubTile('replay', '⏪', 'Bar replay')}</div>
+    <div class="hg two">${hubTile('ind', '📊', 'Indicators')}${hubTile('compare', '⊕', 'Compare' + (cmp.on ? ' · ' + cmp.sym : ''))}${hubTile('alerts', '⏰', 'Alerts')}${hubTile('replay', '⏪', 'Bar replay')}${hubTile('cot', '📊', 'COT positioning')}</div>
     <div class="hg">${hubTile('itpl', '▦', 'Indicator templates')}${hubTile('ctype', '🕯', 'Chart type')}${hubTile('tree', '≋', 'Object tree')}</div>`;
   $('hubBody').querySelectorAll('[data-h]').forEach(t => t.onclick = () => hubGo(t.dataset.h));
 }
@@ -3644,6 +3784,7 @@ const hubBack = () => `<button class="hback" id="hubBack">‹ Back</button>`;
 function hubPage(title, html, wire){ $('hubTitle').textContent = title; $('hubBody').innerHTML = hubBack() + html; $('hubBack').onclick = hubHome; if (wire) wire($('hubBody')); }
 function hubGo(k){
   const close = () => $('hubModal').classList.remove('open');
+  if (k === 'cot'){ close(); return openCot(); }
   if (k === 'settings'){ close(); setTimeout(() => $('setBtn').click(), 50); return; }
   if (k === 'ind'){ close(); setTimeout(() => $('indBtn').click(), 50); return; }
   if (k === 'replay'){ close(); $('bRp').click(); return; }
