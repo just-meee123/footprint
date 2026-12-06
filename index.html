@@ -150,6 +150,20 @@
   #idxMtf table{width:100%} #idxMtf td,#idxMtf th{padding:.3em .7em;font-size:1em} #idxMtf th{font-size:.85em}
   #idxMtf .rz{position:absolute;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;touch-action:none;pointer-events:auto;background:linear-gradient(135deg,transparent 55%,var(--acc) 55%);opacity:.8}
   #idxMtf .sb{display:inline-block;width:3.6em;height:.5em;border-radius:.25em;background:var(--line2);vertical-align:middle;margin-right:.4em;overflow:hidden} #idxMtf .sb i{display:block;height:100%;border-radius:.25em}
+  #wlBtn{padding:0 10px;color:var(--gold)} #wlMenu{min-width:230px} #wlMenu .wi{display:flex;justify-content:space-between;gap:12px;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:13px}
+  #wlMenu .wi:hover{background:var(--hov)} #wlMenu .wi.na{opacity:.5;cursor:default} #wlMenu .wp{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--dim)} #wlMenu .wp small{font-size:10.5px}
+  #wlMenu .wf{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line2);margin-top:6px;padding:8px 10px 4px;font-size:12px} #wlMenu .wf a{color:var(--acc);text-decoration:none}
+  .up{color:var(--buy)} .dn{color:var(--sell)}
+  #tourOv{position:fixed;inset:0;z-index:300} #tourOv .spot{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.62),0 0 0 2px var(--acc),0 0 24px var(--acc);transition:all .35s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+  #tourOv .tcard{position:fixed;width:290px;max-width:calc(100vw - 20px);background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:14px;box-shadow:0 20px 50px #000a;animation:tin .3s}
+  @keyframes tin{from{opacity:0;transform:translateY(8px)}} #tourOv small{color:var(--acc);font-weight:700;font-size:11px} #tourOv b{display:block;font-size:15px;margin:4px 0} #tourOv p{font-size:12.5px;color:var(--dim);line-height:1.5}
+  #tourOv .tcard div{display:flex;justify-content:flex-end;gap:8px;margin-top:12px} #tourOv button{background:var(--mbg);color:var(--txt);border:1px solid var(--line2);border-radius:9px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}
+  #tourOv button.pri{background:var(--acc);color:#03121f;border-color:var(--acc);font-weight:700}
+  #setupBan{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:calc(100vw - 20px);background:var(--panel);border:1px solid var(--acc);border-radius:14px;padding:10px 12px;box-shadow:0 14px 40px #000a;font-size:12.5px;animation:tin .4s}
+  #setupBan span{color:var(--dim)} #setupBan a{background:var(--acc);color:#03121f;font-weight:700;border-radius:9px;padding:6px 12px;text-decoration:none} #setupBan button{background:none;border:0;color:var(--dim);cursor:pointer;font-size:14px}
+  .mysum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px} .mysum div{background:var(--inbg);border:1px solid var(--line2);border-radius:10px;padding:8px 10px} .mysum span{display:block;font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.4px} .mysum b{font-size:13px}
+  .mycalc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} .mycalc label{font-size:11px;color:var(--dim)} .mycalc input{width:100%;margin-top:4px;background:var(--inbg);color:var(--txt);border:1px solid var(--line2);border-radius:8px;padding:7px;font:inherit}
+  .myout{margin-top:8px;background:var(--inbg);border:1px solid var(--line2);border-radius:10px;padding:10px;font-size:13px;line-height:1.5} .myout b{color:var(--acc)}
   .cothd{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:12px;color:var(--dim);padding:6px 0 8px;border-bottom:1px solid var(--line2)} .cothd b{color:var(--txt)}
   .cotwrap{overflow-x:auto} .cott{width:100%;border-collapse:collapse;font-size:12px} .cott th{color:var(--dim);font-weight:600;text-align:left;padding:6px 6px;border-bottom:1px solid var(--line2);font-size:11px}
   .cott td{padding:7px 6px;border-bottom:1px solid var(--line2);white-space:nowrap;font-family:ui-monospace,Menlo,monospace} .cott td:first-child{font-family:inherit} .cott tr[data-c]{cursor:pointer} .cott tr.sel td{background:rgba(79,179,255,.08)}
@@ -235,7 +249,7 @@
 <body>
 <div id="top">
   <select id="mkt" title="Data source"><option value="spot">Binance Spot</option><option value="fut">Binance Futures</option><option value="bys">Bybit Spot</option><option value="byl">Bybit Futures</option><option value="fx">Forex (Dukascopy)</option></select>
-  <input id="sym" value="BTCUSDT" title="Search symbol" readonly>
+  <input id="sym" value="BTCUSDT" title="Search symbol" readonly><button id="wlBtn" title="My watchlist">★</button>
   <select id="tf"><option value="60" selected>1m</option><option value="180">3m</option><option value="300">5m</option><option value="900">15m</option><option value="1800">30m</option><option value="3600">1h</option><option value="14400">4h</option><option value="86400">1D</option><option value="604800">1W</option><option value="2592000">1M</option></select>
   <button id="indBtn">Indicators<span id="indCount">4</span></button>
   <button id="hubBtn" title="Analysis hub: layouts, chart type, compare, object tree…">☰ Hub</button>
@@ -247,6 +261,7 @@
   <div id="status"><div id="dot"></div><span id="stxt">idle</span><span id="lat"></span></div>
 </div>
 
+<div id="wlMenu" class="menu"></div>
 <div id="cotModal" class="modal"><div class="mbox" style="width:min(640px,96vw)">
   <div class="mhd" style="align-items:center"><b style="flex:1;font-size:16px;padding-left:4px">📊 COT · Institutional positioning</b><button id="cotX">✕</button></div>
   <div id="cotBody" style="padding:6px 14px 16px;overflow:auto"></div>
@@ -447,7 +462,7 @@ function applyTheme(name, custom){
   COL.buy = (custom && custom.up) || TH.up; COL.sell = (custom && custom.down) || TH.down; COL.dim = TH.dim; COL.txt = TH.txt;
   document.documentElement.style.setProperty('--buy', COL.buy); document.documentElement.style.setProperty('--sell', COL.sell);
   $('theme').value = name; $('upCol').value = COL.buy; $('dnCol').value = COL.sell;
-  renderKL(); dirty = true;
+  renderKL(); dirty = true; applyAccent();
 }
 function saveTheme(custom){ try{ localStorage.setItem('fpTheme', JSON.stringify({name:$('theme').value, custom, grid:gridOn})); }catch(e){} }
 
@@ -3776,7 +3791,7 @@ function hubHome(){
   $('hubBody').innerHTML = `<div class="hg">${hubTile('layouts', '▭', 'Layout setup')}${hubTile('manage', '🗂', 'Manage ' + (curLayout ? curLayout.replace(/</g, '') : 'Unnamed'))}${hubTile('settings', '⚙', 'Chart settings')}
     ${hubTile('new', '＋', 'New')}${hubTile('save', '☁', 'Save' + (curLayout ? '' : ' as…'))}${hubTile('open', '📂', 'Open')}</div>
     <div class="hsec">TOOLS</div>
-    <div class="hg two">${hubTile('ind', '📊', 'Indicators')}${hubTile('compare', '⊕', 'Compare' + (cmp.on ? ' · ' + cmp.sym : ''))}${hubTile('alerts', '⏰', 'Alerts')}${hubTile('replay', '⏪', 'Bar replay')}${hubTile('cot', '📊', 'COT positioning')}</div>
+    <div class="hg two">${hubTile('ind', '📊', 'Indicators')}${hubTile('compare', '⊕', 'Compare' + (cmp.on ? ' · ' + cmp.sym : ''))}${hubTile('alerts', '⏰', 'Alerts')}${hubTile('replay', '⏪', 'Bar replay')}${hubTile('cot', '📊', 'COT positioning')}${hubTile('my', '👤', 'My setup')}</div>
     <div class="hg">${hubTile('itpl', '▦', 'Indicator templates')}${hubTile('ctype', '🕯', 'Chart type')}${hubTile('tree', '≋', 'Object tree')}</div>`;
   $('hubBody').querySelectorAll('[data-h]').forEach(t => t.onclick = () => hubGo(t.dataset.h));
 }
@@ -3785,6 +3800,7 @@ function hubPage(title, html, wire){ $('hubTitle').textContent = title; $('hubBo
 function hubGo(k){
   const close = () => $('hubModal').classList.remove('open');
   if (k === 'cot'){ close(); return openCot(); }
+  if (k === 'my') return myPage();
   if (k === 'settings'){ close(); setTimeout(() => $('setBtn').click(), 50); return; }
   if (k === 'ind'){ close(); setTimeout(() => $('indBtn').click(), 50); return; }
   if (k === 'replay'){ close(); $('bRp').click(); return; }
@@ -3859,6 +3875,114 @@ $('hubShare').onclick = () => hubPage('Share', `<div class="hg two">${hubTile('s
   B.querySelector('[data-h="snap"]').onclick = () => { $('hubModal').classList.remove('open'); setTimeout(snapshot, 120); };
   B.querySelector('[data-h="link"]').onclick = async () => { const u = `${location.origin}${location.pathname}?sym=${encodeURIComponent($('sym').value)}&mkt=${$('mkt').value}&tf=${$('tf').value}`;
     try{ await navigator.clipboard.writeText(u); toast('Link copied ✓ — it opens this symbol & timeframe'); }catch(e){ window.prompt('Copy this link:', u); } }; });
+// ═════════════ My setup — connects the FT Ladder setup page (localStorage "ft_prefs") to the chart ═════════════
+const SETUP_PAGES = ['onboarding.html', 'setup.html', 'ladder.html', 'start.html', 'welcome.html', 'signup.html'];
+let SETUP_URL = localStorage.getItem('ftSetupUrl') || null;
+async function findSetup(){ if (SETUP_URL) return SETUP_URL; for (const f of SETUP_PAGES){ try{ const r = await fetch(f, {method:'HEAD', cache:'no-store'}); if (r.ok){ SETUP_URL = f; try{ localStorage.setItem('ftSetupUrl', f); }catch(e){} return f; } }catch(e){} } return SETUP_PAGES[0]; }
+const PREF_MAP = {XAUUSD:['XAUUSDT', 'byl'], XAGUSD:['XAGUSDT', 'byl'], BTCUSD:['BTCUSDT', 'byl'], ETHUSD:['ETHUSDT', 'byl'], SOLUSD:['SOLUSDT', 'byl']};
+const mapSym = n => PREF_MAP[n] || (FX_SET.has(n) ? [n, 'fx'] : null);
+const TF_MAP = {'1m':60, '3m':180, '5m':300, '15m':900, '30m':1800, '1H':3600, '4H':14400, '1D':86400};
+const ACCENTS = {gold:'#F0B90B', blue:'#3B82F6', purple:'#A855F7', light:'#F0B90B'};
+const SESS_T = [['asia', 'Asia', 0, 9, '#EA3943'], ['london', 'London', 7, 16, '#3B82F6'], ['ny', 'New York', 12, 21, '#F0B90B']];
+let MY = null; try{ MY = JSON.parse(localStorage.getItem('ft_prefs') || 'null'); }catch(e){}
+let MYC = {sessAl:true, sessPre:15, tour:false}; try{ Object.assign(MYC, JSON.parse(localStorage.getItem('ftMy') || '{}')); }catch(e){}
+const saveMYC = () => { try{ localStorage.setItem('ftMy', JSON.stringify(MYC)); }catch(e){} };
+function applyAccent(){ const a = localStorage.getItem('ftAccent'); if (a) document.documentElement.style.setProperty('--acc', a); }
+function setRiskDefaults(r){ if (!r) return; for (const t of ['long', 'short']){ let d = {}; try{ d = JSON.parse(localStorage.getItem('fpTplDef_' + t) || '{}') || {}; }catch(e){}
+  d.acct = +r.balance || d.acct; d.risk = +r.pct || d.risk || 1; d.riskMode = '%'; try{ localStorage.setItem('fpTplDef_' + t, JSON.stringify(d)); }catch(e){} } }
+// apply a new set of answers once (later changes on the chart are kept)
+(() => {
+  if (!MY) return; const stamp = JSON.stringify(MY); if (localStorage.getItem('ftApplied') === stamp) return;
+  try{
+    const first = (MY.symbols || []).map(mapSym).find(Boolean), tf = TF_MAP[(MY.tfs || [])[0]];
+    const last = JSON.parse(localStorage.getItem('fpLast') || 'null') || {};
+    if (first){ last.sym = first[0]; last.mkt = first[1]; } if (tf) last.tf = String(tf); last.go = 1; localStorage.setItem('fpLast', JSON.stringify(last));
+    const T = MY.tools || {}; for (const [k, on] of [['xray', T.xray], ['prints', T.big], ['levels', T.key], ['idx', T.idanel], ['cvd', T.delta]]) if (on != null && ON[k] !== !!on) setInd(k, !!on);
+    if (T.draw != null) setDtbShown(!!T.draw);
+    if (MY.theme){ localStorage.setItem('ftAccent', ACCENTS[MY.theme] || ''); let th = {}; try{ th = JSON.parse(localStorage.getItem('fpTheme') || '{}') || {}; }catch(e){}
+      th.name = MY.theme === 'light' ? 'light' : (th.name && th.name !== 'light' ? th.name : 'dark'); localStorage.setItem('fpTheme', JSON.stringify(th)); }   // applied by the theme restore below
+    setRiskDefaults(MY.risk);
+    MYC.tour = ['Brand new', 'Beginner', 'Intermediate'].includes(MY.level); saveMYC();
+    localStorage.setItem('ftApplied', stamp);
+    setTimeout(() => toast(`Your setup is applied — ${first ? first[0] : 'chart'} · ${(MY.tfs || [])[0] || ''}${!first && (MY.symbols || []).length ? ' (indices are not on this chart yet)' : ''}`), 1200);
+  }catch(e){ console.warn('setup', e); }
+})();
+applyAccent();
+// ── watchlist (symbols picked in setup) ──
+function wlItems(){ return (MY && MY.symbols || []).map(n => ({n, m:mapSym(n)})); }
+async function wlPrices(){
+  const L = wlItems().filter(x => x.m && x.m[1] === 'byl'); if (!L.length) return;
+  try{ const j = await getJSON(SRC.byl, '/v5/market/tickers?category=linear'); const map = {}; for (const t of (j.result && j.result.list) || []) map[t.symbol] = t;
+    $$('#wlMenu [data-ws]').forEach(el => { const t = map[el.dataset.ws]; if (!t) return; const ch = +t.price24hPcnt*100; el.querySelector('.wp').innerHTML = `${(+t.lastPrice).toLocaleString(undefined, {maximumFractionDigits:+t.lastPrice < 10 ? 4 : 2})} <small class="${ch >= 0 ? 'up' : 'dn'}">${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%</small>`; }); }catch(e){}
+}
+const $$ = q => [...document.querySelectorAll(q)];
+function openWl(){
+  const m = $('wlMenu'), r = $('wlBtn').getBoundingClientRect(), L = wlItems();
+  m.innerHTML = `<div class="t">★ My watchlist</div>${L.length ? L.map(({n, m: mp}) => `<div class="wi${mp ? '' : ' na'}" ${mp ? `data-ws="${mp[0]}" data-wm="${mp[1]}"` : ''}><b>${n}</b><span class="wp">${mp ? (mp[1] === 'fx' ? 'Forex' : '…') : 'not on this chart yet'}</span></div>`).join('') : '<div class="wi na"><span>No symbols yet — run the setup</span></div>'}
+    <div class="wf"><a href="#" id="wlAdd">＋ Add ${$('sym').value}</a><a href="#" id="wlEdit">Edit setup</a></div>`;
+  m.style.top = (r.bottom + 4) + 'px'; m.classList.add('open'); m.style.left = clamp(r.left, 8, Math.max(8, innerWidth - m.offsetWidth - 8)) + 'px';
+  m.querySelectorAll('[data-ws]').forEach(el => el.onclick = () => { m.classList.remove('open'); pickSym(el.dataset.ws, el.dataset.wm); });
+  $('wlAdd').onclick = e => { e.preventDefault(); const s = $('sym').value.replace(/USDT$/, 'USD'); MY = MY || {symbols:[]}; MY.symbols = MY.symbols || []; if (!MY.symbols.includes(s)){ MY.symbols.push(s); PREF_MAP[s] = PREF_MAP[s] || [$('sym').value, $('mkt').value]; try{ const st = JSON.stringify(MY); localStorage.setItem('ft_prefs', st); localStorage.setItem('ftApplied', st); }catch(err){} toast(s + ' added to your watchlist'); } m.classList.remove('open'); };
+  $('wlEdit').onclick = async e => { e.preventDefault(); location.href = await findSetup(); };
+  wlPrices();
+}
+// ── session-open alerts (Asia / London / New York, GMT) ──
+setInterval(() => {
+  if (!MY || !MYC.sessAl || !(MY.sessions || []).length) return; const now = new Date(), m = now.getUTCHours()*60 + now.getUTCMinutes(), day = now.toISOString().slice(0, 10);
+  if ([0, 6].includes(now.getUTCDay())) return;   // markets closed at the weekend
+  for (const [k, nm, a] of SESS_T){ if (!MY.sessions.includes(k)) continue;
+    for (const [when, label] of [[a*60, 'is open now'], [a*60 - MYC.sessPre, `opens in ${MYC.sessPre} min`]]){ if (MYC.sessPre <= 0 && when !== a*60) continue;
+      const key = 'sess' + day + k + when; if (m === ((when + 1440) % 1440) && !sessionStorage.getItem(key)){ sessionStorage.setItem(key, 1);
+        fire(nm + ' session', `${nm} session ${label}`); if (typeof CC !== 'undefined' && CC.tg && CC.tgToken) tgSend(`🕒 <b>${nm} session</b> ${label}`); } } }
+}, 20000);
+// ── guided tour for newer traders ──
+const TOUR = [['#sym', 'Pick a market', 'Tap here to search gold, forex or crypto. Your watchlist is the ★ next to it.'], ['#tf', 'Timeframe', 'Choose candle size: 1m for scalping up to 1M for the big picture.'],
+  ['#indBtn', 'Indicators', 'Turn order-flow tools on or off: footprint, big prints, Idanelfx, sessions, news and more. ⚙ opens each one\'s settings.'],
+  ['#dtb', 'Drawing tools', 'Lines, zones, Fibonacci and the Long / Short position tool (it sizes your lot from your risk).'],
+  ['#pp', 'Print Pro', 'The XRay loupe and big-trade bubbles. Drag the title bar to move it anywhere.'],
+  ['#hubBtn', 'Hub', 'Layouts, bar replay (10 years of history), COT positioning, alerts, and My setup.'],
+  ['#legend', 'Chart legend', 'Every indicator that is on shows here with ⚙ settings and × to turn it off. Tip: risk 0.5–1% per trade while you learn.']];
+function startTour(i = 0){
+  const el = TOUR[i] && document.querySelector(TOUR[i][0]); let ov = $('tourOv'); if (!ov){ ov = document.createElement('div'); ov.id = 'tourOv'; document.body.appendChild(ov); }
+  if (!TOUR[i]){ ov.remove(); MYC.tour = false; saveMYC(); toast('Tour done — replay it any time from Hub → My setup'); return; }
+  if (!el || !el.offsetWidth){ return startTour(i + 1); }
+  const r = el.getBoundingClientRect(), [, t, d] = TOUR[i], below = r.bottom + 170 < innerHeight;
+  ov.innerHTML = `<div class="spot" style="left:${r.left - 6}px;top:${r.top - 6}px;width:${r.width + 12}px;height:${r.height + 12}px"></div>
+    <div class="tcard" style="left:${clamp(r.left, 10, innerWidth - 300)}px;${below ? `top:${r.bottom + 14}px` : `top:${Math.max(10, r.top - 170)}px`}"><small>${i + 1} / ${TOUR.length}</small><b>${t}</b><p>${d}</p>
+    <div><button id="tSkip">Skip</button><button id="tNext" class="pri">${i === TOUR.length - 1 ? 'Finish' : 'Next'}</button></div></div>`;
+  $('tSkip').onclick = () => { ov.remove(); MYC.tour = false; saveMYC(); }; $('tNext').onclick = () => startTour(i + 1);
+}
+setTimeout(() => { if (MYC.tour && MY) startTour(0); }, 4500);
+// ── "Personalise" banner the first time (no setup yet) ──
+setTimeout(async () => { if (MY || localStorage.getItem('ftSetupNo')) return; const u = await findSetup(); const b = document.createElement('div'); b.id = 'setupBan';
+  b.innerHTML = `<b>✨ Personalise your chart</b><span>1 minute: your markets, timeframes, tools and risk.</span><a href="${u}">Start setup</a><button aria-label="Close">✕</button>`;
+  document.body.appendChild(b); b.querySelector('button').onclick = () => { b.remove(); try{ localStorage.setItem('ftSetupNo', 1); }catch(e){} }; }, 6000);
+// ── Hub → My setup page (profile, risk calculator, session alerts, tour) ──
+function lotFor(acct, pct, stop){ const s = S.sym || '', per = /^XAU/.test(s) ? 100 : /^XAG/.test(s) ? 5000 : S.src && S.src.kind === 'fx' ? 100000 : 1, risk = acct*pct/100;
+  return {risk, lots:stop > 0 ? risk/(stop*per) : 0, unit:per === 1 ? 'coins' : 'lots', per}; }
+function myPage(){
+  const r = (MY && MY.risk) || {balance:1000, pct:1, stop:5}, L = lotFor(r.balance, r.pct, r.stop), sess = SESS_T.filter(x => MY && (MY.sessions || []).includes(x[0])).map(x => x[1]).join(', ') || '—';
+  hubPage('My setup', `<div class="mysum">${[['Level', MY && MY.level], ['Style', MY && MY.style], ['Broker', MY && MY.broker], ['Timeframes', MY && (MY.tfs || []).join(', ')], ['Sessions', sess], ['Watchlist', MY && (MY.symbols || []).join(', ')]].map(([k, v]) => `<div><span>${k}</span><b>${v || '—'}</b></div>`).join('')}</div>
+    <div class="hsec" style="margin:14px 0 6px">LOT SIZE CALCULATOR · ${S.sym || ''}</div>
+    <div class="mycalc"><label>Account $<input type="number" id="myBal" value="${r.balance}" min="0"></label><label>Risk %<input type="number" id="myPct" value="${r.pct}" step="0.25" min="0.1" max="10"></label><label>Stop (price)<input type="number" id="myStop" value="${r.stop}" step="0.01" min="0"></label></div>
+    <div class="myout" id="myOut"></div>
+    <label class="ixr"><span>Use this risk in the Long / Short tool</span><button class="mbtn" id="myUse">Save</button></label>
+    <div class="hsec" style="margin:14px 0 6px">SESSION ALERTS</div>
+    <label class="ixr"><span>Alert when my sessions open (${sess})</span><input type="checkbox" class="sw" id="mySess"${MYC.sessAl ? ' checked' : ''}></label>
+    <label class="ixr"><span>Also warn before (minutes, 0 = off)</span><input type="number" id="myPre" value="${MYC.sessPre}" min="0" max="120"></label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="mbtn" id="myTour">▶ Replay tour</button><button class="mbtn" id="myRedo">✎ Run setup again</button>${MY && MY.broker === 'Exness' ? '<a class="mbtn" href="https://www.exness.com" target="_blank" rel="noopener" style="text-decoration:none">Open Exness ↗</a>' : ''}</div>
+    <p style="font-size:11px;color:var(--dim);margin-top:10px;line-height:1.5">Trades still go through your own broker. Lot size assumes 1 lot = 100 oz gold, 5,000 oz silver, 100,000 units forex; crypto is in coins.</p>`, B => {
+    const upd = () => { const l = lotFor(+$('myBal').value || 0, +$('myPct').value || 0, +$('myStop').value || 0);
+      $('myOut').innerHTML = `Risk <b>$${l.risk.toFixed(2)}</b> → size <b>${l.lots >= .01 || l.unit === 'coins' ? l.lots.toFixed(l.unit === 'coins' ? 4 : 2) : '< 0.01'} ${l.unit}</b>${+$('myPct').value > 2 ? '<br><span style="color:#ff9800">Over 2% per trade can empty an account quickly on gold.</span>' : ''}`; };
+    ['myBal', 'myPct', 'myStop'].forEach(id => $(id).oninput = upd); upd();
+    $('myUse').onclick = () => { const rr = {balance:+$('myBal').value || 0, pct:+$('myPct').value || 1, stop:+$('myStop').value || 0}; MY = MY || {}; MY.risk = rr;
+      try{ const st = JSON.stringify(MY); localStorage.setItem('ft_prefs', st); localStorage.setItem('ftApplied', st); }catch(e){} setRiskDefaults(rr); toast('New Long / Short drawings will size from this risk'); };
+    $('mySess').onchange = e => { MYC.sessAl = e.target.checked; saveMYC(); }; $('myPre').onchange = e => { MYC.sessPre = Math.max(0, +e.target.value || 0); saveMYC(); };
+    $('myTour').onclick = () => { $('hubModal').classList.remove('open'); startTour(0); }; $('myRedo').onclick = async () => { location.href = await findSetup(); };
+  });
+}
+
+$('wlBtn').onclick = e => { e.stopPropagation(); const m = $('wlMenu'); if (m.classList.contains('open')) return m.classList.remove('open'); closeMenus(); openWl(); };
 // restore last symbol / opened layout / shared link
 (() => { try{ const q = new URLSearchParams(location.search), last = JSON.parse(localStorage.getItem('fpLast') || 'null');
   const st = q.get('sym') ? {sym:q.get('sym'), mkt:q.get('mkt') || $('mkt').value, tf:q.get('tf') || $('tf').value, go:1} : last;
