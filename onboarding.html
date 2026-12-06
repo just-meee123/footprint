@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06080C">
+<title>FT Ladder · Set up your order flow</title>
+<style>
+  :root{
+    --bg:#06080C;--bg2:#0A0E15;--panel:#0E131B;--panel2:#141B26;--line:#1D2530;--line2:#2A3442;
+    --ink:#E9EFF7;--muted:#7F8B9D;--dim:#566273;--bid:#16C784;--ask:#EA3943;--acc:#F0B90B;--acc2:#3B82F6;--accInk:#0B0B0B;
+    --glow:color-mix(in srgb,var(--acc) 45%,transparent);--r:16px;--ease:cubic-bezier(.2,.8,.2,1)
+  }
+  body.t-blue{--acc:#3B82F6;--acc2:#22D3EE;--accInk:#fff}
+  body.t-purple{--acc:#A855F7;--acc2:#F472B6;--accInk:#fff}
+  body.t-light{--bg:#F3F5F9;--bg2:#E9EDF3;--panel:#FFFFFF;--panel2:#F1F4F8;--line:#DFE5ED;--line2:#CDD5E0;--ink:#0E1621;--muted:#5E6B7D;--dim:#8A96A6}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);transition:background .35s,color .35s;overflow:hidden}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+    background:radial-gradient(900px 500px at 15% -10%,color-mix(in srgb,var(--acc) 14%,transparent),transparent 60%),radial-gradient(700px 500px at 110% 110%,color-mix(in srgb,var(--acc2) 12%,transparent),transparent 60%),
+      linear-gradient(var(--line) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/32px 32px;
+    mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%)}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  button{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+  /* layout: phone = one column; desktop = live preview on the left, form on the right */
+  .shell{position:relative;height:100vh;height:100dvh;display:flex;justify-content:center}
+  .app{width:100%;max-width:440px;height:100%;display:flex;flex-direction:column;position:relative;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(2px)}
+  .preview{display:none}
+  @media (min-width:980px){
+    .shell{gap:28px;padding:28px;align-items:stretch}
+    .preview{display:flex;flex-direction:column;flex:1;max-width:640px;border:1px solid var(--line);border-radius:22px;background:color-mix(in srgb,var(--panel) 88%,transparent);overflow:hidden;box-shadow:0 30px 80px -30px #000c}
+    .app{border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 30px 80px -30px #000c}
+    .app .fpwrap{display:none}
+  }
+
+  /* header */
+  .top{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+  .logo{font-weight:900;font-size:15px;letter-spacing:.4px;display:flex;align-items:center;gap:8px}
+  .logo i{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 60%,#fff));color:var(--accInk);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:900;box-shadow:0 4px 16px -4px var(--glow)}
+  .quote{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800}
+  .quote b{color:var(--muted);font-weight:700}
+  .px{font-size:13.5px;font-weight:800;padding:3px 7px;border-radius:7px;transition:background .3s}
+  .px.flashUp{background:color-mix(in srgb,var(--bid) 22%,transparent)} .px.flashDn{background:color-mix(in srgb,var(--ask) 22%,transparent)}
+  .live{width:7px;height:7px;border-radius:50%;background:var(--bid);box-shadow:0 0 0 0 var(--bid);animation:ping 1.6s infinite}
+  @keyframes ping{70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+  .up{color:var(--bid)}.dn{color:var(--ask)}
+
+  /* live footprint canvas */
+  .fpwrap{position:relative;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--panel),var(--bg2))}
+  .fpwrap canvas{display:block;width:100%;height:122px}
+  .chips{display:flex;gap:5px;padding:6px 10px 8px;overflow-x:auto;scrollbar-width:none;white-space:nowrap} .chips::-webkit-scrollbar{display:none}
+  .chip{font-size:9.5px;font-weight:800;letter-spacing:.3px;padding:2px 7px;border-radius:20px;background:color-mix(in srgb,var(--panel2) 85%,transparent);border:1px solid var(--line2);color:var(--muted);animation:pop .3s var(--ease)}
+  .chip.on{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 50%,transparent)}
+  @keyframes pop{from{transform:scale(.8);opacity:0}}
+  .preview .ph{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+  .preview .ph b{font-size:15px}.preview .ph small{color:var(--muted);font-size:12px}
+  .preview canvas{flex:1;width:100%;min-height:0;display:block}
+  .preview .chips{padding:12px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
+  .preview .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px 18px;border-top:1px solid var(--line)}
+  .preview .sum div{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px}
+  .preview .sum span{display:block;font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+  .preview .sum b{font-size:13px}
+
+  /* progress */
+  .steps{display:flex;align-items:center;gap:6px;padding:12px 16px 0}
+  .steps button{flex:1;height:5px;border:0;border-radius:5px;background:var(--line);cursor:pointer;position:relative;overflow:hidden;padding:0}
+  .steps button::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--acc),color-mix(in srgb,var(--acc) 55%,#fff));transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ease)}
+  .steps button.on::after{transform:scaleX(1)}
+  .steps button:disabled{cursor:default}
+  .steps span{font-size:11px;color:var(--muted);font-weight:800;margin-left:6px;white-space:nowrap}
+
+  /* body + step transitions */
+  .body{flex:1;min-height:0;overflow-y:auto;padding:16px 16px 120px;scrollbar-width:thin}
+  .view{animation:inR .38s var(--ease)} .view.back{animation:inL .38s var(--ease)}
+  @keyframes inR{from{opacity:0;transform:translateX(26px)}} @keyframes inL{from{opacity:0;transform:translateX(-26px)}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  .k{font-size:11px;font-weight:900;color:var(--acc);letter-spacing:1.2px;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+  .k::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 40%,transparent),transparent)}
+  h1{font-size:23px;letter-spacing:-.4px;margin:8px 0 5px;line-height:1.15}
+  .sub{font-size:13.5px;color:var(--muted);line-height:1.5;margin-bottom:16px}
+  .card{border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(180deg,var(--panel),color-mix(in srgb,var(--panel) 70%,var(--bg)));overflow:hidden}
+  .lab{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;font-weight:800;margin:18px 0 8px;color:var(--muted);letter-spacing:.3px}
+  .lab small{font-weight:600;color:var(--dim)}
+
+  /* step 1: DOM ladder */
+  .dh{display:grid;grid-template-columns:1fr 110px 1fr;font-size:10px;font-weight:900;color:var(--muted);padding:8px 12px;background:var(--panel2);letter-spacing:.8px}
+  .dh span:nth-child(2){text-align:center}.dh span:last-child{text-align:right}
+  .lv{display:grid;grid-template-columns:1fr 110px 1fr;align-items:center;width:100%;border:0;background:none;padding:0 12px;height:58px;border-top:1px solid var(--line);cursor:pointer;position:relative;transition:background .2s;text-align:left}
+  .lv:hover{background:var(--panel2)}
+  .lv .bar{height:20px;border-radius:4px;justify-self:end;position:relative;background:linear-gradient(270deg,color-mix(in srgb,var(--bid) 55%,transparent),color-mix(in srgb,var(--bid) 18%,transparent));transform-origin:right;animation:grow .7s var(--ease) both}
+  .lv .bar.r{justify-self:start;background:linear-gradient(90deg,color-mix(in srgb,var(--ask) 55%,transparent),color-mix(in srgb,var(--ask) 18%,transparent));transform-origin:left}
+  .lv .bar em{position:absolute;top:50%;transform:translateY(-50%);font-style:normal;font-size:9.5px;font-weight:800;color:color-mix(in srgb,var(--ink) 75%,transparent);font-family:ui-monospace,Menlo,monospace}
+  .lv .bar:not(.r) em{left:6px}.lv .bar.r em{right:6px}
+  @keyframes grow{from{transform:scaleX(0)}}
+  .lv .mid{text-align:center;font-size:13.5px;font-weight:900;line-height:1.15}
+  .lv .mid small{display:block;font-size:10px;font-weight:600;color:var(--muted);margin-top:2px}
+  .lv.on{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+  .lv.on::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--acc);box-shadow:0 0 12px var(--glow)}
+  .lv.on .mid{color:var(--acc)}
+  .fill{position:absolute;right:12px;font-size:10px;font-weight:900;color:var(--accInk);background:var(--acc);padding:3px 7px;border-radius:5px;opacity:0;transform:scale(1.6) rotate(-8deg);transition:.35s var(--ease)}
+  .lv.on .fill{opacity:1;transform:none}
+  .hint{display:flex;gap:10px;align-items:center;margin-top:12px;padding:11px 12px;border-radius:12px;background:var(--panel2);font-size:12.5px;color:var(--muted);line-height:1.45}
+  .hint b{color:var(--ink)}
+
+  /* step 2: watchlist */
+  .search{position:relative;margin-bottom:10px}
+  .search input{padding-left:40px!important}
+  .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--muted)}
+  .seg{display:flex;background:var(--panel2);border-radius:12px;padding:3px;margin-bottom:10px;position:relative}
+  .seg button{flex:1;border:0;background:none;color:var(--muted);font-weight:800;font-size:12px;padding:9px 4px;border-radius:9px;cursor:pointer;position:relative;z-index:1;transition:color .2s}
+  .seg button.on{color:var(--ink)}
+  .seg .pill{position:absolute;top:3px;bottom:3px;border-radius:9px;background:var(--panel);box-shadow:0 2px 8px #0005;transition:left .3s var(--ease),width .3s var(--ease)}
+  .seg button sup{font-size:9px;color:var(--dim);margin-left:2px}
+  .w{display:flex;align-items:center;gap:10px;padding:12px;border-top:1px solid var(--line);cursor:pointer;width:100%;border-left:0;border-right:0;border-bottom:0;background:none;text-align:left;transition:background .2s}
+  .w:first-child{border-top:0}
+  .w:hover{background:var(--panel2)}
+  .w .ck{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line2);display:grid;place-items:center;flex:none;transition:.2s}
+  .w .ck svg{width:12px;height:12px;stroke:var(--accInk);stroke-width:3;fill:none;stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .3s}
+  .w.on .ck{background:var(--acc);border-color:var(--acc)} .w.on .ck svg{stroke-dashoffset:0}
+  .w b{font-size:14px}.w small{display:block;font-size:11px;color:var(--muted)}
+  .w .pri{font-size:9px;font-weight:900;padding:2px 6px;border-radius:5px;background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc);margin-left:6px;vertical-align:2px}
+  .w .star{border:0;background:none;color:var(--dim);font-size:15px;cursor:pointer;padding:4px;line-height:1}
+  .w.primary .star{color:var(--acc)}
+  .w canvas{width:58px;height:24px;flex:none}
+  .w .q{margin-left:auto;text-align:right;font-family:ui-monospace,Menlo,monospace;font-size:13px;font-weight:700;min-width:84px;border-radius:6px;padding:2px 4px;transition:background .4s}
+  .w .q.fu{background:color-mix(in srgb,var(--bid) 16%,transparent)} .w .q.fd{background:color-mix(in srgb,var(--ask) 16%,transparent)}
+  .w .q small{font-size:11px;display:block}
+  .empty{padding:18px;text-align:center;color:var(--muted);font-size:13px}
+
+  /* step 3: style */
+  .styles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .st{border:1.5px solid var(--line);border-radius:var(--r);padding:12px 8px 11px;text-align:center;cursor:pointer;background:var(--panel);transition:.25s var(--ease)}
+  .st:hover{transform:translateY(-2px);border-color:var(--line2)}
+  .st.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--panel));box-shadow:0 10px 30px -14px var(--glow)}
+  .st svg{width:100%;height:42px}
+  .st.on svg rect{animation:bob 1.6s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-2px)}}
+  .st b{display:block;font-size:13px;margin-top:7px}.st small{font-size:10.5px;color:var(--muted);line-height:1.3;display:block;margin-top:2px}
+  .tfs,.sess{display:flex;flex-wrap:wrap;gap:6px}
+  .tf{border:1.5px solid var(--line);border-radius:9px;padding:8px 11px;font-size:12px;font-weight:800;cursor:pointer;font-family:ui-monospace,Menlo,monospace;background:var(--panel);transition:.2s}
+  .tf.on{border-color:var(--acc);color:var(--acc);background:color-mix(in srgb,var(--acc) 9%,var(--panel))}
+  .ss{flex:1;min-width:30%;border:1.5px solid var(--line);border-radius:12px;padding:9px 10px;cursor:pointer;background:var(--panel);text-align:left;transition:.2s}
+  .ss.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 9%,var(--panel))}
+  .ss b{display:flex;align-items:center;gap:6px;font-size:12.5px}.ss small{font-size:10.5px;color:var(--muted);display:block;margin-top:2px}
+  .ss i{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .ss .open{font-size:9px;font-weight:900;color:var(--bid);margin-left:auto}
+
+  /* step 4: tools */
+  .tool{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;background:var(--panel);transition:border-color .25s,background .25s}
+  .tool.on{border-color:color-mix(in srgb,var(--acc) 35%,var(--line));background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 7%,var(--panel)),var(--panel))}
+  .tool .ic{width:38px;height:38px;border-radius:11px;background:var(--panel2);display:grid;place-items:center;font-size:17px;flex:none;transition:.25s}
+  .tool.on .ic{background:color-mix(in srgb,var(--acc) 18%,var(--panel2))}
+  .tool b{font-size:14px;display:block}.tool small{font-size:11.5px;color:var(--muted);line-height:1.35;display:block;margin-top:1px}
+  .tg{margin-left:auto;width:48px;height:28px;border-radius:28px;background:var(--line2);position:relative;cursor:pointer;flex:none;transition:.25s;border:0}
+  .tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.3s var(--ease);box-shadow:0 2px 6px #0006}
+  .tg[aria-checked="true"]{background:var(--acc)} .tg[aria-checked="true"]::after{left:23px}
+  .bulk{display:flex;gap:8px;margin-bottom:10px}
+  .bulk button{flex:1;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:8px;font-size:12px;font-weight:800;cursor:pointer;color:var(--muted)}
+  .themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .th{border:2px solid var(--line);border-radius:14px;padding:8px;cursor:pointer;text-align:center;font-size:11px;font-weight:900;background:var(--panel);transition:.2s}
+  .th.on{border-color:var(--acc);box-shadow:0 8px 24px -12px var(--glow)}
+  .th div{height:30px;border-radius:8px;margin-bottom:6px;position:relative;overflow:hidden}
+  .th div::after{content:"";position:absolute;left:8px;right:8px;bottom:6px;height:3px;border-radius:3px;background:currentColor;opacity:.0}
+
+  /* step 5: account */
+  .bk{display:flex;align-items:center;gap:12px;padding:13px 12px;border:1.5px solid var(--line);border-radius:var(--r);margin-bottom:8px;cursor:pointer;background:var(--panel);width:100%;text-align:left;transition:.2s}
+  .bk:hover{border-color:var(--line2)}
+  .bk.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 7%,var(--panel))}
+  .bk .lg{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-weight:900;font-size:13px;flex:none}
+  .bk b{font-size:14px;display:block}.bk small{font-size:11.5px;color:var(--muted)}
+  .bk .r{margin-left:auto;width:20px;height:20px;border-radius:50%;border:2px solid var(--line2);flex:none;transition:.2s}
+  .bk.on .r{border:6px solid var(--acc)}
+  input[type=email],input[type=text],input[type=number]{width:100%;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:13px;font-size:15px;color:var(--ink);outline:none;font-family:inherit;transition:border-color .2s,box-shadow .2s}
+  input:focus{border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 15%,transparent)}
+  .field{position:relative}
+  .field .ok{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:900;opacity:0;transition:.2s}
+  .field.good .ok{opacity:1;color:var(--bid)} .field.bad input{border-color:var(--ask)} .field.bad .ok{opacity:1;color:var(--ask)}
+  .calc{padding:13px}
+  .calc .row{display:flex;gap:10px}
+  .calc .row>div{flex:1}
+  .calc label{display:block;font-size:11px;font-weight:800;color:var(--muted);margin-bottom:6px}
+  .calc input{padding:10px;font-size:14px}
+  input[type=range]{width:100%;accent-color:var(--acc);margin:10px 0 2px}
+  .out{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--panel2);font-size:12.5px}
+  .out b{font-size:15px;color:var(--acc)}
+  .risk{border:1px solid color-mix(in srgb,var(--ask) 45%,var(--line));background:color-mix(in srgb,var(--ask) 7%,var(--panel));border-radius:14px;padding:12px;font-size:12.5px;line-height:1.5;color:var(--muted);margin-top:14px}
+  .risk b{color:var(--ink)}
+  .agree{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:13px;cursor:pointer;line-height:1.45;background:none;border:0;text-align:left;width:100%}
+  .agree i{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line2);flex:none;display:grid;place-items:center;font-style:normal;font-size:12px;color:var(--accInk);transition:.2s}
+  .agree[aria-checked="true"] i{background:var(--acc);border-color:var(--acc)}
+
+  /* footer */
+  .foot{position:absolute;left:0;right:0;bottom:0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 70%,transparent);display:flex;gap:10px}
+  .btn{flex:1;border:0;border-radius:14px;padding:15px;font-size:15px;font-weight:900;background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 70%,#fff));color:var(--accInk);cursor:pointer;letter-spacing:.3px;box-shadow:0 12px 30px -12px var(--glow);transition:transform .15s,opacity .2s,box-shadow .2s;position:relative;overflow:hidden}
+  .btn:active{transform:scale(.98)}
+  .btn:disabled{background:var(--line);color:var(--dim);cursor:not-allowed;box-shadow:none}
+  .btn.g{flex:none;width:56px;background:var(--panel2);color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+  .btn .why{display:block;font-size:10.5px;font-weight:700;opacity:.8;margin-top:2px}
+
+  /* done */
+  .done{text-align:center;padding-top:4px}
+  .tick{width:84px;height:84px;margin:6px auto 8px;border-radius:50%;background:color-mix(in srgb,var(--acc) 14%,transparent);display:grid;place-items:center;box-shadow:0 0 0 10px color-mix(in srgb,var(--acc) 6%,transparent);animation:pop .5s var(--ease)}
+  .tick svg{width:40px;height:40px;stroke:var(--acc);stroke-width:4;fill:none;stroke-dasharray:60;stroke-dashoffset:60;animation:draw .6s .25s forwards var(--ease)}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .ticket{border:1px dashed var(--line2);border-radius:var(--r);padding:6px 14px;text-align:left;margin-top:16px;background:var(--panel);position:relative}
+  .ticket::before,.ticket::after{content:"";position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--bg);transform:translateY(-50%)}
+  .ticket::before{left:-10px}.ticket::after{right:-10px}
+  .ticket div{display:flex;justify-content:space-between;gap:14px;padding:9px 0;font-size:13px;border-top:1px solid var(--line)}
+  .ticket div:first-child{border-top:0}.ticket span{color:var(--muted)}.ticket b{text-align:right;max-width:64%}
+  .edit{border:0;background:none;color:var(--acc);font-size:11px;font-weight:800;cursor:pointer;margin-left:6px}
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--panel2);border:1px solid var(--line2);padding:9px 14px;border-radius:12px;font-size:12.5px;font-weight:700;opacity:0;transition:.3s var(--ease);z-index:60;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- desktop: big live preview -->
+  <aside class="preview" aria-label="Live chart preview">
+    <div class="ph"><span class="live"></span><div><b id="pvSym">XAUUSD</b> <small id="pvTf">· 5m footprint</small></div><div class="quote mono" style="margin-left:auto"><span class="px" id="pvPx">—</span></div></div>
+    <canvas id="fpBig" aria-hidden="true"></canvas>
+    <div class="chips" id="pvChips"></div>
+    <div class="sum"><div><span>Level</span><b id="smLevel">—</b></div><div><span>Style</span><b id="smStyle">—</b></div><div><span>Broker</span><b id="smBroker">—</b></div></div>
+  </aside>
+
+  <main class="app">
+    <div class="top">
+      <div class="logo"><i>FT</i><span id="brand">FT Ladder</span></div>
+      <div class="quote mono"><span class="live"></span><b id="symName">XAUUSD</b><span class="px" id="px">—</span></div>
+    </div>
+    <div class="fpwrap"><canvas id="fp" aria-hidden="true"></canvas><div class="chips" id="chips"></div></div>
+    <nav class="steps" id="steps" aria-label="Progress"></nav>
+    <div class="body" id="body"></div>
+    <div class="foot"><button class="btn g" id="back" aria-label="Back">←</button><button class="btn" id="next" disabled>Continue</button></div>
+  </main>
+</div>
+<canvas class="confetti" id="confetti"></canvas>
+<div class="toast" id="toast"></div>
+<script>
+/* FT Ladder onboarding v2 — an order-flow terminal that sets itself up.
+   A live canvas footprint (bid × ask per price, big prints, key level, XRay lens, delta bars, Idanelfx signals) reacts to
+   every answer. Desktop shows it large beside the form. Progress is saved, so a refresh resumes where you left off.
+   Same data contract as before: POST to SUBMIT_URL and save "ft_prefs" for the chart (index.html). */
+const BRAND = "FT Ladder"; document.getElementById("brand").textContent = BRAND;
+const SUBMIT_URL = "/api/ladder/onboarding";
+const SYMBOLS = [["XAUUSD","Gold","fx",2648.35,.05],["XAGUSD","Silver","fx",31.42,.002],["EURUSD","Euro / Dollar","fx",1.0842,.00002],["GBPUSD","Pound / Dollar","fx",1.2710,.00002],["USDJPY","Dollar / Yen","fx",151.42,.004],
+  ["NAS100","Nasdaq 100","idx",21150.5,.5],["US30","Dow Jones","idx",43820,1],["SPX500","S&P 500","idx",5998.2,.15],["BTCUSD","Bitcoin","cr",98250,5],["ETHUSD","Ethereum","cr",3720.4,.4],["SOLUSD","Solana","cr",232.1,.03]];
+const LEVELS = [["Pro","5+ years, reads tape",96],["Advanced","2–5 years, uses order flow",74],["Intermediate","1–2 years, knows SMC",52],["Beginner","Under 1 year",30],["Brand new","Never traded",12]];
+const TOOLS = [["xray","🔍","XRay lens","Hover any candle to see bid × ask at every price"],["big","🐋","Big prints","Highlight unusually large trades"],["key","📏","Key levels","Auto-draw high-volume price levels"],
+  ["idanel","⚡","Idanelfx suite","Your DANIEL INDICATOR signals on the chart"],["draw","✏️","Drawing tools","Lines, zones, fib and a movable toolbar"],["delta","Δ","Delta bars","Buy minus sell volume under each candle"]];
+const THEMES = [["gold","Gold","linear-gradient(135deg,#07090D 50%,#F0B90B 50%)"],["blue","Blue","linear-gradient(135deg,#07090D 50%,#3B82F6 50%)"],["purple","Purple","linear-gradient(135deg,#07090D 50%,#A855F7 50%)"],["light","Light","linear-gradient(135deg,#F4F6FA 50%,#F0B90B 50%)"]];
+const SESS = [["asia","Asia","00:00–09:00 GMT","#EA3943",0,9],["london","London","07:00–16:00 GMT","#3B82F6",7,16],["ny","New York","12:00–21:00 GMT","#F0B90B",12,21]];
+const STYLE_TF = {Scalper:["1m","3m"],"Day trader":["5m","15m","1H"],Swing:["4H","1D"]};
+const DEF = {level:null,symbols:["XAUUSD"],style:null,tfs:["5m"],sessions:["london","ny"],tools:{xray:true,big:true,key:true,idanel:false,draw:true,delta:false},theme:"gold",broker:null,email:"",agree:false,
+  risk:{balance:1000,pct:1,stop:5}};
+let A = JSON.parse(JSON.stringify(DEF)), s = 0, dir = 1;
+try{ const sv = JSON.parse(localStorage.getItem("ft_onboard") || "null"); if (sv && sv.A){ A = {...A, ...sv.A, tools:{...A.tools, ...(sv.A.tools || {})}, risk:{...A.risk, ...(sv.A.risk || {})}}; s = Math.min(sv.s || 0, 4); } }catch(e){}
+const persist = () => { try{ localStorage.setItem("ft_onboard", JSON.stringify({A:{...A, agree:false}, s})); }catch(e){} };
+const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
+const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const buzz = (ms = 8) => { try{ navigator.vibrate && navigator.vibrate(ms); }catch(e){} };
+const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 1800); };
+const symInfo = n => SYMBOLS.find(x => x[0] === n);
+const dec = p => p < 10 ? 4 : p < 1000 ? 2 : 2;
+const fmt = (n, p) => p.toLocaleString("en-US", {minimumFractionDigits:dec(symInfo(n)[3]), maximumFractionDigits:dec(symInfo(n)[3])});
+document.body.className = A.theme === "gold" ? "" : "t-" + A.theme;
+const css = v => getComputedStyle(document.body).getPropertyValue(v).trim();
+
+/* ---------- live prices ---------- */
+const live = {}; SYMBOLS.forEach(([n,,,p]) => live[n] = {p, open:p, hist:Array.from({length:30}, () => p)});
+function tickPrices(){ SYMBOLS.forEach(([n,,,, t]) => { const L = live[n], old = L.p; L.p = +(L.p + (Math.random() - .485)*t*6).toFixed(dec(L.p) + 1); L.dir = Math.sign(L.p - old); L.hist.push(L.p); L.hist.shift(); }); }
+
+/* ---------- live footprint (canvas) ---------- */
+let candles = []; const ROWS = 8;
+function newCandle(prev){
+  const o = prev ? prev.c : 0, rows = Array.from({length:ROWS}, (_, i) => { const b = Math.floor(Math.random()*90 + 5), a = Math.floor(Math.random()*90 + 5); return {b, a}; });
+  const c = o + (Math.random() - .48)*3.2, big = Math.random() < .4 ? Math.floor(Math.random()*ROWS) : -1;
+  return {o, c, h:Math.max(o, c) + Math.random()*1.2, l:Math.min(o, c) - Math.random()*1.2, rows, big, sig:Math.random() < .18 ? (c > o ? 1 : -1) : 0};
+}
+for (let i = 0; i < 14; i++) candles.push(newCandle(candles[i - 1]));
+let lensX = 0;
+function drawFP(cv, big){
+  const dpr = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+  if (cv.width !== W*dpr || cv.height !== H*dpr){ cv.width = W*dpr; cv.height = H*dpr; }
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const bid = css("--bid"), ask = css("--ask"), acc = css("--acc"), acc2 = css("--acc2"), ink = css("--ink"), line = css("--line");
+  const n = big ? 12 : Math.max(6, Math.floor(W/46)), list = candles.slice(-n), pad = 10, deltaH = A.tools.delta ? (big ? 46 : 18) : 0, top = 8, bottom = H - 8 - deltaH - (big ? 4 : 0);
+  const cw = (W - pad*2)/n, rh = (bottom - top)/ROWS, fs = Math.max(7, Math.min(big ? 12 : 8.5, rh*.62));
+  // key level
+  if (A.tools.key){ const y = top + rh*3.5; g.strokeStyle = acc2; g.setLineDash([5, 4]); g.globalAlpha = .7; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+    if (big){ g.fillStyle = acc2; g.font = "700 11px ui-monospace,Menlo,monospace"; g.fillText("KEY LEVEL", W - 82, y - 6); } }
+  list.forEach((c, ci) => { const x = pad + ci*cw, w = cw - 3;
+    c.rows.forEach((r, ri) => { const y = top + ri*rh, tot = r.b + r.a, half = w/2;
+      g.fillStyle = bid; g.globalAlpha = .12 + .55*r.b/tot; roundRect(g, x, y + .5, half - .5, rh - 1, 2); g.fill();
+      g.fillStyle = ask; g.globalAlpha = .12 + .55*r.a/tot; roundRect(g, x + half + .5, y + .5, half - .5, rh - 1, 2); g.fill(); g.globalAlpha = 1;
+      if (rh > 9 && cw > 30){ g.fillStyle = ink; g.globalAlpha = .9; g.font = `600 ${fs}px ui-monospace,Menlo,monospace`; g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillText(r.b, x + half/2, y + rh/2); g.fillText(r.a, x + half*1.5, y + rh/2); g.globalAlpha = 1; }
+      if (A.tools.big && ri === c.big){ g.strokeStyle = acc; g.lineWidth = 1.6; g.shadowColor = acc; g.shadowBlur = 8; roundRect(g, x + .8, y + 1, w - 1.6, rh - 2, 3); g.stroke(); g.shadowBlur = 0; g.lineWidth = 1; } });
+    // Idanelfx signal arrows
+    if (A.tools.idanel && c.sig){ const yy = c.sig > 0 ? bottom - 2 : top + 2, col = c.sig > 0 ? bid : ask; g.fillStyle = col; g.beginPath();
+      if (c.sig > 0){ g.moveTo(x + w/2, yy - 9); g.lineTo(x + w/2 - 5, yy); g.lineTo(x + w/2 + 5, yy); } else { g.moveTo(x + w/2, yy + 9); g.lineTo(x + w/2 - 5, yy); g.lineTo(x + w/2 + 5, yy); } g.fill(); }
+    // delta bars
+    if (A.tools.delta){ const d = c.rows.reduce((s, r) => s + r.b - r.a, 0), m = 220, hh = Math.min(1, Math.abs(d)/m)*(deltaH/2 - 2), mid = bottom + 4 + deltaH/2;
+      g.fillStyle = d >= 0 ? bid : ask; g.globalAlpha = .85; g.fillRect(x + w*.2, d >= 0 ? mid - hh : mid, w*.6, Math.max(1, hh)); g.globalAlpha = 1; }
+  });
+  if (A.tools.delta){ g.strokeStyle = line; g.beginPath(); g.moveTo(0, bottom + 4 + deltaH/2); g.lineTo(W, bottom + 4 + deltaH/2); g.stroke(); }
+  // XRay lens gliding over the candles
+  if (A.tools.xray){ const li = Math.floor(lensX) % n, x = pad + li*cw - 2; g.strokeStyle = acc; g.lineWidth = 1.6; g.shadowColor = acc; g.shadowBlur = 14; roundRect(g, x, top - 4, cw + 1, bottom - top + 8, 5); g.stroke(); g.shadowBlur = 0; g.lineWidth = 1; }
+}
+function roundRect(g, x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function chipsHTML(){ return TOOLS.filter(t => A.tools[t[0]]).map(t => `<span class="chip on">${t[1]} ${t[2]}</span>`).join("") || `<span class="chip">No tools on</span>`; }
+function header(){
+  const sym = A.symbols[0] || "XAUUSD", L = live[sym];
+  for (const [id, idp] of [["#symName", "#px"], ["#pvSym", "#pvPx"]]){ const el = $(idp); if (!el) continue; $(id).textContent = sym; const was = el.textContent; el.textContent = fmt(sym, L.p);
+    el.className = "px " + (L.p >= L.open ? "up" : "dn") + (was !== el.textContent ? (L.dir > 0 ? " flashUp" : " flashDn") : ""); }
+  $("#pvTf").textContent = "· " + (A.tfs[0] || "5m") + " footprint";
+}
+function paintChips(){ $("#chips").innerHTML = chipsHTML(); $("#pvChips").innerHTML = chipsHTML(); $("#smLevel").textContent = A.level || "—"; $("#smStyle").textContent = A.style || "—"; $("#smBroker").textContent = A.broker || "—"; }
+function frame(){ drawFP($("#fp"), false); drawFP($("#fpBig"), true); }
+setInterval(() => {
+  tickPrices(); const c = candles[candles.length - 1], r = c.rows[Math.floor(Math.random()*ROWS)]; r.b += Math.floor(Math.random()*6); r.a += Math.floor(Math.random()*6);
+  if (Math.random() < .07){ candles.push(newCandle(c)); if (candles.length > 40) candles.shift(); }
+  lensX += .25; header(); frame(); if (s === 1) quotes();
+}, window.FAST ? 100000 : 650);
+addEventListener("resize", frame);
+
+/* ---------- steps ---------- */
+const NAMES = ["Level", "Markets", "Style", "Tools", "Account"];
+function steps(){ $("#steps").innerHTML = NAMES.map((nm, i) => `<button class="${i <= s ? "on" : ""}" data-s="${i}" aria-label="Step ${i + 1}: ${nm}" ${i < s ? "" : "disabled"}></button>`).join("") + `<span>${s < 5 ? NAMES[s] + " · " + (s + 1) + "/5" : "Done ✓"}</span>`;
+  $$("#steps button").forEach(b => b.onclick = () => go(+b.dataset.s)); }
+function spark(cv, n){ const L = live[n].hist, W = 58, H = 24, dpr = Math.min(2, devicePixelRatio || 1); cv.width = W*dpr; cv.height = H*dpr; const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const lo = Math.min(...L), hi = Math.max(...L), up = L[L.length - 1] >= L[0], col = css(up ? "--bid" : "--ask"), X = i => i*(W - 2)/(L.length - 1) + 1, Y = v => H - 3 - (v - lo)*(H - 6)/((hi - lo) || 1);
+  const grd = g.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, col + "55"); grd.addColorStop(1, col + "00");
+  g.beginPath(); L.forEach((v, i) => i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v))); g.strokeStyle = col; g.lineWidth = 1.6; g.stroke(); g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.fillStyle = grd; g.fill(); }
+function quotes(){ $$(".w").forEach(w => { const n = w.dataset.v, L = live[n], ch = (L.p - L.open)/L.open*100, q = w.querySelector(".q"), was = q.dataset.p;
+  q.innerHTML = `${fmt(n, L.p)}<small class="${ch >= 0 ? "up" : "dn"}">${ch >= 0 ? "+" : ""}${ch.toFixed(2)}%</small>`; q.dataset.p = L.p;
+  if (was && +was !== L.p){ q.classList.remove("fu", "fd"); void q.offsetWidth; q.classList.add(L.p > +was ? "fu" : "fd"); }
+  spark(w.querySelector("canvas"), n); }); }
+function candleSVG(kind){ const sets = {scalp:[[4,14,26],[12,8,30],[20,16,24],[28,6,32],[36,12,28],[44,10,30],[52,15,25]], day:[[8,10,30],[20,6,26],[32,14,34],[44,4,22]], swing:[[14,4,34],[36,8,30]]};
+  const bw = kind === "swing" ? 12 : kind === "day" ? 8 : 5;
+  return `<svg viewBox="0 0 60 40">${sets[kind].map(([x, t, b], i) => `<line x1="${x}" x2="${x}" y1="${t - 3}" y2="${b + 3}" stroke="var(--muted)"/><rect style="animation-delay:${i*.12}s" x="${x - bw/2}" y="${t}" width="${bw}" height="${b - t}" rx="1.5" fill="${i % 2 ? "var(--ask)" : "var(--bid)"}"/>`).join("")}</svg>`; }
+function sessOpen(a, b){ const h = new Date().getUTCHours(); return h >= a && h < b; }
+function lot(){ const r = A.risk, sym = A.symbols[0] || "XAUUSD", per = sym === "XAUUSD" ? 100 : sym === "XAGUSD" ? 5000 : /USD$/.test(sym) && sym.length === 6 && !/BTC|ETH|SOL/.test(sym) ? 100000 : 1;
+  const unit = sym === "XAUUSD" ? "$" : sym === "XAGUSD" ? "$" : /JPY/.test(sym) ? "¥" : ""; const money = r.balance*r.pct/100, lots = r.stop > 0 ? money/(r.stop*per) : 0;
+  return {money, lots, per, unit}; }
+function ok(){ if (s === 0) return !!A.level; if (s === 1) return A.symbols.length > 0; if (s === 2) return !!A.style && A.tfs.length > 0; if (s === 3) return true;
+  if (s === 4) return !!A.broker && /\S+@\S+\.\S+/.test(A.email) && A.agree; return true; }
+function why(){ if (s === 0) return "Pick your level"; if (s === 1) return "Pick at least one market"; if (s === 2) return !A.style ? "Pick a style" : "Pick a timeframe";
+  if (s === 4) return !A.broker ? "Choose where you trade" : !/\S+@\S+\.\S+/.test(A.email) ? "Enter a valid email" : "Tick the risk box"; return ""; }
+
+const V = [
+() => `<div class="k">Step 1 · Experience</div><h1>Where are you on the ladder?</h1><p class="sub">Tap the level that fits you. More experience = more volume on the bid.</p>
+ <div class="card"><div class="dh"><span>BID</span><span>LEVEL</span><span>ASK</span></div>
+ ${LEVELS.map(([t, d, v], i) => `<button class="lv ${A.level === t ? "on" : ""}" data-v="${t}" role="radio" aria-checked="${A.level === t}"><div class="bar" style="width:${v}%;animation-delay:${i*.06}s"><em>${v*12}</em></div><div class="mid">${t}<small>${d}</small></div><div class="bar r" style="width:${100 - v}%;animation-delay:${i*.06}s"><em>${(100 - v)*12}</em></div><span class="fill">FILLED</span></button>`).join("")}</div>
+ <div class="hint">💡 <span>Your level sets how much the chart explains. <b>Beginners</b> get tips on every tool; <b>Pros</b> get a clean screen.</span></div>`,
+() => { const counts = {all:SYMBOLS.length, fx:0, idx:0, cr:0}; SYMBOLS.forEach(x => counts[x[2]]++);
+ return `<div class="k">Step 2 · Markets</div><h1>What do you watch?</h1><p class="sub">Pick your symbols. Tap ☆ to choose the one that opens first on your chart.</p>
+ <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" id="q" placeholder="Search symbol or name…" autocomplete="off"></div>
+ <div class="seg" id="seg"><span class="pill"></span>${[["all","All"],["fx","Forex & metals"],["idx","Indices"],["cr","Crypto"]].map(([k, t], i) => `<button class="${i ? "" : "on"}" data-f="${k}">${t}<sup>${counts[k]}</sup></button>`).join("")}</div>
+ <div class="card" id="wl">${SYMBOLS.map(([n, d, g]) => `<div class="w ${A.symbols.includes(n) ? "on" : ""} ${A.symbols[0] === n ? "primary" : ""}" data-v="${n}" data-g="${g}" data-s="${(n + " " + d).toLowerCase()}" role="checkbox" aria-checked="${A.symbols.includes(n)}" tabindex="0">
+   <div class="ck"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6"/></svg></div><div><b class="mono">${n}</b>${A.symbols[0] === n ? '<span class="pri">PRIMARY</span>' : ""}<small>${d}</small></div>
+   <button class="star" data-star="${n}" aria-label="Open ${n} first">${A.symbols[0] === n ? "★" : "☆"}</button><canvas></canvas><div class="q"></div></div>`).join("")}
+   <div class="empty" id="empty" hidden>No symbol matches that search</div></div>
+ <div class="lab"><span>${A.symbols.length} selected</span><small>${A.symbols.join(" · ")}</small></div>`; },
+() => `<div class="k">Step 3 · Style</div><h1>How do you trade?</h1><p class="sub">This sets your default candle size, timeframes and the sessions you get alerts for.</p>
+ <div class="styles">${[["scalp","Scalper","Seconds to minutes"],["day","Day trader","Closed by end of day"],["swing","Swing","Days to weeks"]].map(([k, t, d]) => `<button class="st ${A.style === t ? "on" : ""}" data-v="${t}" role="radio" aria-checked="${A.style === t}">${candleSVG(k)}<b>${t}</b><small>${d}</small></button>`).join("")}</div>
+ <div class="lab"><span>Timeframes you use</span><small>tap to add or remove</small></div><div class="tfs">${["1m","3m","5m","15m","30m","1H","4H","1D"].map(t => `<button class="tf ${A.tfs.includes(t) ? "on" : ""}" aria-pressed="${A.tfs.includes(t)}">${t}</button>`).join("")}</div>
+ <div class="lab"><span>Sessions you trade</span><small>for session alerts</small></div><div class="sess">${SESS.map(([k, t, d, c, a, b]) => `<button class="ss ${A.sessions.includes(k) ? "on" : ""}" data-k="${k}" aria-pressed="${A.sessions.includes(k)}"><b><i style="background:${c}"></i>${t}${sessOpen(a, b) ? '<span class="open">● OPEN</span>' : ""}</b><small>${d}</small></button>`).join("")}</div>`,
+() => `<div class="k">Step 4 · Tools</div><h1>Switch on your tools</h1><p class="sub">Watch the chart ${innerWidth >= 980 ? "on the left" : "at the top"} change as you switch. You can change any of them later.</p>
+ <div class="bulk"><button id="allOn">Turn all on</button><button id="rec">Recommended for ${A.level || "me"}</button></div>
+ ${TOOLS.map(([k, ic, t, d]) => `<div class="tool ${A.tools[k] ? "on" : ""}"><div class="ic">${ic}</div><div><b>${t}</b><small>${d}</small></div><button class="tg" data-k="${k}" role="switch" aria-checked="${!!A.tools[k]}" aria-label="${t}"></button></div>`).join("")}
+ <div class="lab"><span>Theme</span><small>applies instantly</small></div><div class="themes">${THEMES.map(([k, t, g]) => `<button class="th ${A.theme === k ? "on" : ""}" data-k="${k}" aria-pressed="${A.theme === k}"><div style="background:${g}"></div>${t}</button>`).join("")}</div>`,
+() => { const L = lot(); return `<div class="k">Step 5 · Account</div><h1>Where will you place trades?</h1><p class="sub">The chart is for analysis. Trades go through your own MT5 broker.</p>
+ ${[["Exness","#F7D83C","#000","MT5 · fast gold execution","Ex"],["Another MT5 broker","#3B82F6","#fff","Any broker with MT5","MT5"],["Just charting for now","#2A3342","#fff","No broker needed","📈"]].map(([t, bg, fg, d, lg]) => `<button class="bk ${A.broker === t ? "on" : ""}" data-v="${t}" role="radio" aria-checked="${A.broker === t}"><div class="lg" style="background:${bg};color:${fg}">${lg}</div><div><b>${t}</b><small>${d}</small></div><div class="r"></div></button>`).join("")}
+ <div class="lab"><span>Email for your account</span></div><div class="field" id="emf"><input id="em" type="email" placeholder="you@email.com" value="${esc(A.email)}" autocomplete="email" inputmode="email"><span class="ok" id="emok"></span></div>
+ <div class="lab"><span>Your risk per trade</span><small>lot size calculator · ${esc(A.symbols[0] || "XAUUSD")}</small></div>
+ <div class="card calc"><div class="row"><div><label for="bal">Account ($)</label><input id="bal" type="number" min="10" step="10" value="${A.risk.balance}"></div><div><label for="stp">Stop distance (price)</label><input id="stp" type="number" min="0.01" step="0.01" value="${A.risk.stop}"></div></div>
+  <label for="rp" style="margin-top:10px">Risk: <b id="rpv">${A.risk.pct}%</b> of account</label><input id="rp" type="range" min="0.25" max="5" step="0.25" value="${A.risk.pct}">
+  <div class="out"><span>Risk $<b id="rmo" style="color:var(--ink);font-size:13px">${L.money.toFixed(2)}</b></span><span>Lot size <b id="rlot">${L.lots.toFixed(2)}</b></span></div>
+  <div class="hint" id="rwarn" style="margin-top:8px;${A.risk.pct > 2 ? "" : "display:none"}">⚠️ <span>Over <b>2% per trade</b> can wipe an account fast on gold. Most pros risk 0.5–1%.</span></div></div>
+ <div class="risk"><b>Risk warning:</b> Order flow shows what has happened, not what will happen. Trading forex, gold and crypto with leverage can lose you money fast.</div>
+ <button class="agree" id="ag" role="checkbox" aria-checked="${A.agree}"><i>✓</i><span>I understand the risks and that ${BRAND} doesn't give financial advice.</span></button>`; }
+];
+
+function render(){
+  steps(); paintChips(); persist();
+  if (s === 5) return done();
+  $("#body").innerHTML = `<div class="view ${dir < 0 ? "back" : ""}">${V[s]()}</div>`; $("#body").scrollTop = 0; $("#back").style.visibility = s ? "visible" : "hidden";
+  bind(); if (s === 1){ quotes(); pill(); } header(); frame(); nextBtn();
+}
+function nextBtn(){ const b = $("#next"), good = ok(); b.disabled = !good; b.innerHTML = (s === 4 ? "Open my chart" : "Continue") + (good ? "" : `<span class="why">${why()}</span>`); }
+function go(n){ dir = n > s ? 1 : -1; s = n; render(); }
+function pill(){ const seg = $("#seg"); if (!seg) return; const on = seg.querySelector("button.on"), p = seg.querySelector(".pill"); p.style.left = on.offsetLeft + "px"; p.style.width = on.offsetWidth + "px"; }
+function filterWL(){ const q = ($("#q").value || "").toLowerCase().trim(), f = $("#seg button.on").dataset.f; let shown = 0;
+  $$(".w").forEach(w => { const vis = (f === "all" || w.dataset.g === f) && (!q || w.dataset.s.includes(q)); w.style.display = vis ? "flex" : "none"; if (vis) shown++; }); $("#empty").hidden = !!shown; }
+function bind(){
+  $$(".lv").forEach(l => l.onclick = () => { A.level = l.dataset.v; buzz(); $$(".lv").forEach(x => { x.classList.toggle("on", x === l); x.setAttribute("aria-checked", x === l); }); paintChips(); persist(); nextBtn(); });
+  $$(".w").forEach(w => { const toggle = () => { const n = w.dataset.v, i = A.symbols.indexOf(n); i > -1 ? A.symbols.splice(i, 1) : A.symbols.push(n); buzz(); render(); };
+    w.onclick = e => { if (e.target.closest(".star")) return; toggle(); }; w.onkeydown = e => { if (e.key === " " || e.key === "Enter"){ e.preventDefault(); toggle(); } }; });
+  $$(".star").forEach(b => b.onclick = e => { e.stopPropagation(); const n = b.dataset.star; A.symbols = [n, ...A.symbols.filter(x => x !== n)]; buzz(12); toast(n + " opens first on your chart"); render(); });
+  const seg = $("#seg"); if (seg){ seg.querySelectorAll("button").forEach(b => b.onclick = () => { seg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); pill(); filterWL(); }); $("#q").oninput = filterWL; }
+  $$(".st").forEach(c => c.onclick = () => { A.style = c.dataset.v; A.tfs = [...STYLE_TF[A.style]]; buzz(); render(); });
+  $$(".tf").forEach(t => t.onclick = () => { const v = t.textContent, i = A.tfs.indexOf(v); i > -1 ? A.tfs.splice(i, 1) : A.tfs.push(v); t.classList.toggle("on"); t.setAttribute("aria-pressed", A.tfs.includes(v)); header(); persist(); nextBtn(); });
+  $$(".ss").forEach(t => t.onclick = () => { const k = t.dataset.k, i = A.sessions.indexOf(k); i > -1 ? A.sessions.splice(i, 1) : A.sessions.push(k); t.classList.toggle("on"); persist(); });
+  $$(".tg").forEach(t => t.onclick = () => { const k = t.dataset.k; A.tools[k] = !A.tools[k]; t.setAttribute("aria-checked", A.tools[k]); t.closest(".tool").classList.toggle("on", A.tools[k]); buzz(); paintChips(); frame(); persist(); });
+  if ($("#allOn")){ $("#allOn").onclick = () => { TOOLS.forEach(t => A.tools[t[0]] = true); render(); toast("All tools on"); };
+    $("#rec").onclick = () => { const pro = ["Pro", "Advanced"].includes(A.level); A.tools = {xray:true, big:true, key:true, idanel:pro, draw:true, delta:pro}; render(); toast("Recommended tools set"); }; }
+  $$(".th").forEach(t => t.onclick = () => { A.theme = t.dataset.k; document.body.className = A.theme === "gold" ? "" : "t-" + A.theme; $$(".th").forEach(x => { x.classList.toggle("on", x === t); x.setAttribute("aria-pressed", x === t); });
+    document.querySelector('meta[name="theme-color"]').content = A.theme === "light" ? "#F3F5F9" : "#06080C"; frame(); persist(); });
+  $$(".bk").forEach(b => b.onclick = () => { A.broker = b.dataset.v; buzz(); $$(".bk").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); }); paintChips(); persist(); nextBtn(); });
+  const em = $("#em"); if (em){ const chk = () => { const v = em.value.trim(), good = /\S+@\S+\.\S+/.test(v); A.email = v; $("#emf").classList.toggle("good", good); $("#emf").classList.toggle("bad", !!v && !good && document.activeElement !== em); $("#emok").textContent = good ? "✓" : v ? "!" : ""; persist(); nextBtn(); };
+    em.oninput = chk; em.onblur = chk; chk(); }
+  const calc = () => { A.risk.balance = Math.max(0, +$("#bal").value || 0); A.risk.stop = Math.max(0, +$("#stp").value || 0); A.risk.pct = +$("#rp").value; const L = lot();
+    $("#rpv").textContent = A.risk.pct + "%"; $("#rmo").textContent = L.money.toFixed(2); $("#rlot").textContent = L.lots >= .01 ? L.lots.toFixed(2) : "< 0.01"; $("#rwarn").style.display = A.risk.pct > 2 ? "" : "none"; persist(); };
+  if ($("#rp")){ ["#bal", "#stp", "#rp"].forEach(id => $(id).oninput = calc); }
+  const ag = $("#ag"); if (ag) ag.onclick = () => { A.agree = !A.agree; ag.setAttribute("aria-checked", A.agree); buzz(); nextBtn(); };
+}
+
+async function done(){
+  const prefs = {symbols:A.symbols, tfs:A.tfs, tools:A.tools, theme:A.theme, level:A.level, style:A.style, sessions:A.sessions, risk:A.risk, broker:A.broker};
+  try{ localStorage.setItem("ft_prefs", JSON.stringify(prefs)); localStorage.removeItem("ft_onboard"); }catch(e){}
+  try{ await fetch(SUBMIT_URL, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(A), credentials:"include"}); }catch(e){}
+  const on = TOOLS.filter(t => A.tools[t[0]]).map(t => t[2]), L = lot(), sess = SESS.filter(x => A.sessions.includes(x[0])).map(x => x[1]);
+  const row = (k, v, st) => `<div><span>${k}${st != null ? `<button class="edit" data-go="${st}">edit</button>` : ""}</span><b>${v}</b></div>`;
+  $("#body").innerHTML = `<div class="view done"><div class="tick"><svg viewBox="0 0 40 40"><path d="M9 21l7 7 15-16"/></svg></div><h1>Your ladder is ready</h1><p class="sub">Your chart opens with these settings. Change any of them from the toolbar.</p>
+   <div class="ticket mono">${row("Level", esc(A.level), 0)}${row("Symbols", esc(A.symbols.join(", ")), 1)}${row("Style", esc(A.style), 2)}${row("Timeframes", esc(A.tfs.join(", ")), 2)}${row("Sessions", esc(sess.join(", ") || "—"), 2)}
+   ${row("Tools on", esc(on.join(", ") || "None"), 3)}${row("Broker", esc(A.broker), 4)}${row("Risk / trade", `${A.risk.pct}% · ${L.lots >= .01 ? L.lots.toFixed(2) + " lot" : "< 0.01 lot"}`, 4)}</div></div>`;
+  $$(".edit").forEach(b => b.onclick = () => go(+b.dataset.go));
+  $("#back").style.visibility = "hidden"; const nb = $("#next"); nb.innerHTML = "Open chart →"; nb.disabled = false; nb.onclick = () => { location.href = "index.html"; };
+  confetti();
+}
+function confetti(){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cv = $("#confetti"), g = cv.getContext("2d"), W = cv.width = innerWidth, H = cv.height = innerHeight, cols = [css("--acc"), css("--bid"), css("--acc2"), "#fff"];
+  const P = Array.from({length:110}, () => ({x:W/2 + (Math.random() - .5)*120, y:H*.35, vx:(Math.random() - .5)*9, vy:-Math.random()*9 - 3, r:Math.random()*5 + 3, c:cols[Math.floor(Math.random()*cols.length)], a:Math.random()*6, s:Math.random()*.3 - .15}));
+  let t = 0; (function step(){ g.clearRect(0, 0, W, H); P.forEach(p => { p.vy += .28; p.x += p.vx; p.y += p.vy; p.a += p.s; g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = p.c; g.globalAlpha = Math.max(0, 1 - t/110); g.fillRect(-p.r/2, -p.r/4, p.r, p.r/2); g.restore(); });
+    if (++t < 120) requestAnimationFrame(step); else g.clearRect(0, 0, W, H); })();
+}
+$("#next").onclick = () => { if (s < 5 && ok()){ buzz(10); go(s + 1); } };
+$("#back").onclick = () => { if (s > 0) go(s - 1); };
+addEventListener("keydown", e => { if (e.target.tagName === "INPUT") { if (e.key === "Enter" && ok() && s < 5) go(s + 1); return; } if (e.key === "ArrowRight" && ok() && s < 5) go(s + 1); if (e.key === "ArrowLeft" && s > 0 && s < 5) go(s - 1); });
+addEventListener("resize", pill);
+render();
+if (s > 0) toast("Welcome back — picked up where you left off");
+</script>
+</body>
+</html>
