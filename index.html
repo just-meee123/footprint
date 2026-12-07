@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Live Footprint XRay</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -244,6 +244,13 @@
   #aiBox .bt button.pri{background:var(--acc);color:#03121f;border-color:var(--acc);font-weight:700}
   #aiOut{white-space:pre-wrap;line-height:1.45;margin-top:6px} #aiBox .fn{color:var(--dim);font-size:10.5px;margin-top:8px}
   @media (max-width:600px){#aiBox{right:6px;left:6px;width:auto;top:6px}}
+  /* phones: header in two rows, smaller XRay window, foldable boards */
+  @media (max-width:600px){
+    #top{gap:3px} #top button,#top select,#top input{padding:4px 5px;font-size:11.5px} #aiBtn small{display:none} #indCount{margin-left:2px}
+    #xp:not([style*="width"]){width:min(250px,64vw)} #xp:not([style*="height"]){height:min(210px,30vh)}
+  }
+  @media (max-width:360px){ #top button,#top select,#top input{font-size:11px;padding:3px 4px} #mkt{max-width:96px} #sym{width:74px} }
+  .ixtab.fold #idxNewsB,.ixtab.fold #idxMtfB,.ixtab.fold .rz{display:none} .ixtab .fd{cursor:pointer;opacity:.7;padding:0 .3em;pointer-events:auto} .ixtab .fd:hover{opacity:1}
 </style>
 </head>
 <body>
@@ -416,7 +423,7 @@
     <div class="hlp"><b>Loupe</b> — a magnifier over the chart. <b>Follow</b>: the lens moves with the cursor, click pins it. <b>Fixed</b> 🔒: the lens size is locked — you can still drag it anywhere, but it can't be resized until you tap Fixed again. Unlocked: drag the box to move it, pull the bottom-right corner (or the wheel over it) to resize, click the chart to move it there, <b>Shift+drag</b> or <b>⬚</b> draws a new area. <b>L</b> toggles, <b>[ ]</b> less / more magnification, <b>Esc</b> turns it off.<br><b>Big prints</b> — boxes every footprint row and trade bigger than the $ amount (type 500k or 1M).<br><b>Classic</b> sell×buy · <b>Delta</b> buy−sell · <b>Volume</b> total.</div>
   </div>
   <div id="ppTip"></div>
-  <div id="idxNews" class="ixtab"><div class="hd" id="idxNewsH"><span style="opacity:.6">⠿</span><b style="flex:1">News countdown</b><span class="bx" id="idxNewsX" title="Hide (turn back on in Indicators)">✕</span></div><div id="idxNewsB"></div><div class="rz" id="idxNewsR" title="Drag to resize"></div></div><div id="idxMtf" class="ixtab"><div class="hd" id="idxMtfH"><span style="opacity:.6">⠿</span><b style="flex:1">Trend board</b><span id="idxMtfS" title="Data source" style="opacity:.6;font-weight:400"></span><span class="bx" id="idxMtfX" title="Hide (turn back on in Indicators)">✕</span></div><div id="idxMtfB"></div><div class="rz" id="idxMtfR" title="Drag to resize"></div></div>
+  <div id="idxNews" class="ixtab"><div class="hd" id="idxNewsH"><span style="opacity:.6">⠿</span><b style="flex:1">News countdown</b><span class="fd" id="idxNewsF" title="Fold / unfold">▾</span><span class="bx" id="idxNewsX" title="Hide (turn back on in Indicators)">✕</span></div><div id="idxNewsB"></div><div class="rz" id="idxNewsR" title="Drag to resize"></div></div><div id="idxMtf" class="ixtab"><div class="hd" id="idxMtfH"><span style="opacity:.6">⠿</span><b style="flex:1">Trend board</b><span class="fd" id="idxMtfF" title="Fold / unfold">▾</span><span id="idxMtfS" title="Data source" style="opacity:.6;font-weight:400"></span><span class="bx" id="idxMtfX" title="Hide (turn back on in Indicators)">✕</span></div><div id="idxMtfB"></div><div class="rz" id="idxMtfR" title="Drag to resize"></div></div>
   <div id="selBar"><span class="sg" title="Drag">⋮⋮</span><button id="sbTpl" title="Template">▦+</button><button id="sbCol" title="Colour"><i id="sbColI"></i></button>
     <button id="sbW" title="Line width"><i id="sbWI"></i></button><button id="sbLs" title="Line style">┄</button><button id="sbLock" title="Lock">🔓</button>
     <button id="sbSet" title="Settings">⚙</button><button id="sbDel" title="Remove">🗑</button><button id="sbMore" title="More">⋯</button></div>
@@ -809,9 +816,18 @@ async function getJSON(src, path){
   }
   throw Object.assign(new Error('unreachable'), {net:true});
 }
-const LAT = {lag:[], n:0, t0:Date.now()};
+const LAT = {lag:[], n:0, t0:Date.now(), ts:[]};
+// last price from the exchange ticker: moves the live candle and price line between trades (no volume added)
+function liveTick(p){ if (RP.on || S.back || !(p > 0) || !S.candles.length) return; const c = S.candles[S.candles.length - 1];
+  if (cStart(Date.now()) !== c.t) return; if (c.c === p) return; c.c = p; if (p > c.h) c.h = p; if (p < c.l) c.l = p; S.tickAt = Date.now(); dirty = true; }
+// on the relay? every 5 min quietly test the direct exchange feed and switch to it when it works (faster)
+setInterval(() => { if (!S.viaRelay || !S.src || S.src.kind === 'fx' || RP.on || document.hidden) return; const src = S.src, sym = S.sym, my = S.sess, hosts = wsHosts(src);
+  const di = hosts.findIndex(h => h !== '@relay'); if (di < 0) return; let t; try{ t = new WebSocket(wsDirect(src, hosts[di], sym)); }catch(e){ return; }
+  const kill = setTimeout(() => { try{ t.close(); }catch(e){} }, 4000);
+  t.onopen = () => { clearTimeout(kill); try{ t.close(); }catch(e){} if (my !== S.sess || !S.viaRelay) return; const old = S.ws; openWS(src, sym, my, di); try{ old.close(); }catch(e){} toast('⚡ Switched to the direct live feed (faster)'); };
+  t.onerror = () => {}; }, 300000);
 function pushRaw(T, p, q, isSell){
-  if (!S.back){ LAT.lag.push(Date.now() - T); if (LAT.lag.length > 60) LAT.lag.shift(); LAT.n++; }
+  if (!S.back){ const nw = Date.now(); LAT.lag.push(nw - T); if (LAT.lag.length > 60) LAT.lag.shift(); LAT.n++; LAT.ts.push(nw); if (LAT.ts.length > 4000) LAT.ts.splice(0, 2000); }
   const tr = [T, p - S.off, q, isSell];
   S.trades.push(tr);
   if (S.trades.length > MAX_TRADES) S.trades.splice(0, S.trades.length - (MAX_TRADES*0.8|0));
@@ -1169,7 +1185,7 @@ function openWS(src, sym, my, hostIdx, retry = 0){
   s.onopen = () => {
     opened = true; retry = 0; clearTimeout(cto); try{ localStorage.setItem('wsGood_' + src.name, hostIdx); }catch(e){}
     if (src.kind === 'fx') s.send(JSON.stringify({type:'subscribe', symbol:fhSym(sym)}));
-    if (src.kind === 'by'){ s.send(JSON.stringify({op:'subscribe', args:['publicTrade.' + sym, 'orderbook.1.' + sym]})); ping = setInterval(() => s.readyState === 1 && s.send('{"op":"ping"}'), 20000); s._ping = ping; }
+    if (src.kind === 'by'){ s.send(JSON.stringify({op:'subscribe', args:['publicTrade.' + sym, 'orderbook.1.' + sym, 'tickers.' + sym]})); ping = setInterval(() => s.readyState === 1 && s.send('{"op":"ping"}'), 20000); s._ping = ping; }
     if (!S.back && src.kind !== 'fx') setStatus(liveLabel(sym, src), COL.buy);
     if (src.kind === 'fx'){ S.fxLive = false; setStatus(`${sym} · live connected, waiting for ticks…`, COL.gold); }
   };
@@ -1182,6 +1198,7 @@ function openWS(src, sym, my, hostIdx, retry = 0){
       else if (m.type === 'error') setStatus('Finnhub: ' + (m.msg || 'error') + ' — check your key in ⚙', COL.sell);
     }
     else if (src.kind === 'bn'){ if (m.e === 'aggTrade') handle(m); }
+    else if (m.topic && m.topic.startsWith('tickers') && m.data){ if (m.ts > 0){ LAT.lag.push(Date.now() - m.ts); if (LAT.lag.length > 60) LAT.lag.shift(); } if (m.data.lastPrice) liveTick(+m.data.lastPrice - S.off); }
     else if (m.topic && m.topic.startsWith('orderbook') && m.data){ const d = m.data; if (d.b && d.b.length && +d.b[0][1] > 0) S.bid = +d.b[0][0] - S.off; if (d.a && d.a.length && +d.a[0][1] > 0) S.ask = +d.a[0][0] - S.off; S.baT = Date.now(); if (!RP.on) dirty = true; }
     else if (m.topic && Array.isArray(m.data)) for (const t of m.data) handle({id:t.i, T:+t.T, p:+t.p, q:+t.v, sell:t.S === 'Sell'});
   };
@@ -2982,6 +2999,9 @@ function renderNews(){
     if (IC.calAlert) for (const e of L) if (e.imp === 'High'){ const left = e.t - now, key = 'cal' + e.t + e.cur + e.title;
       if (left > 0 && left <= IC.newsAlert*60000 && !idxSeen[key]){ idxSeen[key] = 1; fire(`${e.cur} ${e.title}`, `High-impact news in ${Math.ceil(left/60000)} min${cryptoMover(e) ? ' — moves forex AND crypto' : ''}`); } } }
   $('idxNewsB').innerHTML = `<table><tr><th>NEWS</th><th>RELEASE (${IC.newsTz})</th><th>COUNTDOWN</th></tr>${row('CPI', IXC.cpi, N2.cpi)}${row('NFP', IXC.nfp, N2.nfp)}${cal}</table>`;
+  { const hb = $('idxNews').querySelector('.hd b'); if ($('idxNews').classList.contains('fold')){   // folded: show the next big release in the title
+      const cands = [['CPI', nextRel(N2.cpi)], ['NFP', nextRel(N2.nfp)], ...(IC.calOn ? calList().filter(e => e.imp === 'High' && e.t > Date.now()).slice(0, 1).map(e => [e.cur + ' ' + e.title, e]) : [])].filter(x => x[1] && x[1].t > Date.now()).sort((x, y) => x[1].t - y[1].t)[0];
+      hb.textContent = cands ? `News · ${cands[0].length > 18 ? cands[0].slice(0, 18) + '…' : cands[0]} ${fmtLeft(cands[1].t - Date.now()).replace(/ \d+s$/, '')}` : 'News countdown'; } else hb.textContent = 'News countdown'; }
   if (IC.alNews) for (const [nm, L] of [['CPI', N2.cpi], ['NFP', N2.nfp]]){ const r = nextRel(L); if (!r) continue; const left = r.t - Date.now(), key = nm + r.t;
     if (left > 0 && left <= IC.newsAlert*60000 && !idxSeen[key]){ idxSeen[key] = 1; fire(nm + ' release', `US ${nm} comes out in ${Math.ceil(left/60000)} min — manage your positions`); } }
 }
@@ -3162,6 +3182,12 @@ function makeBoard(el, H, Z, key, name, onSize){ let st = null;
   H.addEventListener('dblclick', () => { for (const k of ['left', 'top', 'right', 'bottom', 'transform', 'fontSize']) el.style[k] = ''; delete el.dataset.sized; try{ localStorage.removeItem(key); }catch(e){} if (onSize) onSize(); toast(name + ' back to its place'); });
 }
 makeBoard($('idxMtf'), $('idxMtfH'), $('idxMtfR'), 'idxMtfBox', 'Trend board');
+for (const [b, f, key, phoneDef] of [['idxNews', 'idxNewsF', 'foldNews', true], ['idxMtf', 'idxMtfF', 'foldMtf', false]]){
+  let v = localStorage.getItem(key); const folded = v == null ? (phoneDef && innerWidth < 600) : v === '1';
+  const set = on => { $(b).classList.toggle('fold', on); $(f).textContent = on ? '▸' : '▾'; };
+  set(folded); $(f).addEventListener('pointerdown', e => e.stopPropagation());
+  $(f).onclick = e => { e.stopPropagation(); const on = !$(b).classList.contains('fold'); set(on); try{ localStorage.setItem(key, on ? '1' : '0'); }catch(err){} };
+}
 makeBoard($('idxNews'), $('idxNewsH'), $('idxNewsR'), 'idxNewsBox', 'CPI / NFP board', () => renderNews());
 $('idxNewsX').onclick = e => { e.stopPropagation(); setInd('news', false); toast('CPI / NFP board hidden — turn it back on in Indicators'); };
 $('idxMtfX').onclick = e => { e.stopPropagation(); setInd('mtfb', false); toast('Trend board hidden — turn it back on in Indicators'); };
@@ -3897,8 +3923,9 @@ function setRiskDefaults(r){ if (!r) return; for (const t of ['long', 'short']){
     const first = (MY.symbols || []).map(mapSym).find(Boolean), tf = TF_MAP[(MY.tfs || [])[0]];
     const last = JSON.parse(localStorage.getItem('fpLast') || 'null') || {};
     if (first){ last.sym = first[0]; last.mkt = first[1]; } if (tf) last.tf = String(tf); last.go = 1; localStorage.setItem('fpLast', JSON.stringify(last));
-    const T = MY.tools || {}; for (const [k, on] of [['xray', T.xray], ['prints', T.big], ['levels', T.key], ['idx', T.idanel], ['cvd', T.delta]]) if (on != null && ON[k] !== !!on) setInd(k, !!on);
-    if (T.draw != null) setDtbShown(!!T.draw);
+    // the setup only switches tools ON — it never turns off anything you already had on the chart
+    const T = MY.tools || {}; for (const [k, on] of [['xray', T.xray], ['prints', T.big], ['levels', T.key], ['idx', T.idanel], ['cvd', T.delta]]) if (on && !ON[k]) setInd(k, true);
+    if (T.draw) setDtbShown(true);
     if (MY.theme){ localStorage.setItem('ftAccent', ACCENTS[MY.theme] || ''); let th = {}; try{ th = JSON.parse(localStorage.getItem('fpTheme') || '{}') || {}; }catch(e){}
       th.name = MY.theme === 'light' ? 'light' : (th.name && th.name !== 'light' ? th.name : 'dark'); localStorage.setItem('fpTheme', JSON.stringify(th)); }   // applied by the theme restore below
     setRiskDefaults(MY.risk);
@@ -4278,10 +4305,11 @@ function setRowMul(m){
 }
 try{ S.rowMul = clamp(+localStorage.getItem('rowMul') || 1, 1, 50); }catch(e){}
 setInterval(() => renderLegend(), 700);
-setInterval(() => { const el = $('lat'); if (!el) return; const sec = (Date.now() - LAT.t0)/1000, rate = LAT.n/Math.max(.5, sec); LAT.n = 0; LAT.t0 = Date.now();
+setInterval(() => { const el = $('lat'); if (!el) return; const cut = Date.now() - 10000; while (LAT.ts.length && LAT.ts[0] < cut) LAT.ts.shift(); const rate = LAT.ts.length/10; LAT.n = 0; LAT.t0 = Date.now();
   if (RP.on || !S.src || !LAT.lag.length || Date.now() - (S.lastMsg || 0) > 15000){ el.textContent = ''; return; }
   const z = [...LAT.lag].sort((a, b) => a - b), med = Math.max(0, z[z.length >> 1]);
-  el.textContent = `⚡ ${med < 1000 ? med + ' ms' : (med/1000).toFixed(1) + ' s'} · ${rate >= 10 ? Math.round(rate) : rate.toFixed(1)}/s` + (S.bid && S.ask && Date.now() - S.baT < 5000 ? ` · spread ${P(S.ask - S.bid)}` : '');
+  const narrow = innerWidth < 600;
+  el.textContent = `⚡ ${med < 1000 ? med + ' ms' : (med/1000).toFixed(1) + ' s'} · ${rate >= 10 ? Math.round(rate) : rate.toFixed(1)}${narrow ? '/s' : ' trades/s' + (S.viaRelay ? ' · relay' : ' · direct')}` + (S.bid && S.ask && Date.now() - S.baT < 5000 ? ` · spread ${P(S.ask - S.bid)}` : '');
   el.style.color = med < 400 ? '#22c55e' : med < 1500 ? '#e6c800' : '#ff5c6c'; }, 1000);
 
 // ── Print Pro panel ──
